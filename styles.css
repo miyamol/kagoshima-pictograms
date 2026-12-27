@@ -44,3 +44,63 @@ footer{background:#142d75;color:#dce5ff;text-align:center;padding:30px 20px;font
 .inline-policy-link{display:inline-block;margin-left:.5em;color:var(--blue);font-weight:700;text-decoration:underline;text-underline-offset:3px}
 .small-note{line-height:1.8}
 @media(max-width:650px){.brand-mark{width:38px;height:38px}.hero-circle{padding:8px}}
+
+
+/* Ver.0.8.1 visual fix: constrain the representative pictogram images.
+   Explicit sizing prevents intrinsic PNG dimensions from overflowing
+   the header icon and the circular hero artwork, even with stale CSS caches. */
+.site-header .brand-mark {
+  width: 40px !important;
+  height: 40px !important;
+  min-width: 40px;
+  min-height: 40px;
+  flex: 0 0 40px;
+  box-sizing: border-box;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  padding: 3px;
+  background: #fff;
+  border: 3px solid #173da5;
+  border-radius: 9px;
+}
+.site-header .brand-mark img {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  object-fit: contain !important;
+}
+.hero-art {
+  flex: 0 0 220px;
+  box-sizing: border-box;
+}
+.hero-circle {
+  box-sizing: border-box;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  padding: 18px;
+}
+.hero-circle img {
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  object-fit: contain !important;
+  object-position: center;
+}
+@media (max-width: 650px) {
+  .site-header .brand-mark {
+    width: 38px !important;
+    height: 38px !important;
+    min-width: 38px;
+    min-height: 38px;
+    flex-basis: 38px;
+  }
+  .hero-circle {
+    padding: 8px;
+  }
+}
