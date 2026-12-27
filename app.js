@@ -41,13 +41,21 @@ async function shareX(){
   // native share target on the device.
   window.open("https://twitter.com/intent/tweet?text="+encodeURIComponent(text),"_blank","noopener");
 }
-document.querySelectorAll("#mainNav a").forEach(a=>a.addEventListener("click",()=>{ $("mainNav").classList.remove("open"); if(a.getAttribute("href")==="#quiz"&&!modal.classList.contains("hidden"))closeDetail(); }));
+function openQuizPanel(){
+  if(!modal.classList.contains("hidden"))closeDetail();
+  $("quizPanel").classList.remove("hidden");
+  $("quizEntry").classList.add("hidden");
+  requestAnimationFrame(()=>$("quiz").scrollIntoView({behavior:"smooth",block:"start"}));
+}
+$("quizOpen").addEventListener("click",openQuizPanel);
+document.querySelectorAll("#mainNav a").forEach(a=>a.addEventListener("click",()=>{ $("mainNav").classList.remove("open"); if(a.getAttribute("href")==="#quiz")openQuizPanel(); }));
 $("pickShuffle").addEventListener("click",pickRandom);$("shareNative").addEventListener("click",shareCurrent);$("shareX").addEventListener("click",shareX);$("copyUrl").addEventListener("click",()=>copyText(currentItem?itemUrl(currentItem):location.href));$("shareTop").addEventListener("click",()=>{currentItem=null;shareCurrent();});$("copyTop").addEventListener("click",()=>copyText(location.href.split("#")[0]));
 
 
 // Ver.0.12.0: lightweight quiz using the existing pictogram data and images.
 
 // Ver.0.13.0: shareable quiz invitation and result.
+// Ver.0.13.2: open quiz panel on demand and isolate quiz image rendering.
 const QUIZ_URL=()=>location.href.split("#")[0]+"#quiz";
 const quizModeNames={meaning:"意味当てクイズ",english:"英語表記クイズ",pictogram:"ピクトグラムクイズ"};
 function quizInviteText(){return `鹿児島弁ピクトグラムクイズに挑戦しよう！\nあなたは10問中何問正解できる？\n${QUIZ_URL()}\n#鹿児島弁ピクトグラム #鹿児島弁クイズ`;}
@@ -83,7 +91,7 @@ function renderQuizQuestion(){
   const promptImageWrap=$("quizPromptImageWrap"),promptImage=$("quizPromptImage");
   if(quizMode==="meaning"){
     $("quizQuestion").textContent="このピクトグラムが表している鹿児島弁は？";
-    promptImageWrap.classList.remove("hidden");promptImage.src=a.image;promptImage.alt=`${a.id}番のピクトグラム`;
+    promptImage.removeAttribute("src");promptImageWrap.classList.remove("hidden");promptImage.src=a.image;promptImage.alt=`${a.id}番のピクトグラム`;
   }else if(quizMode==="english"){
     $("quizQuestion").textContent=`「${a.english}」に対応する鹿児島弁は？`;
     promptImageWrap.classList.add("hidden");promptImage.removeAttribute("src");
@@ -129,4 +137,5 @@ $("quizShareTopX").addEventListener("click",()=>shareQuizX("invite"));
 $("quizShareResult").addEventListener("click",()=>shareQuiz("result"));
 $("quizShareResultX").addEventListener("click",()=>shareQuizX("result"));
 
+if(location.hash==="#quiz")openQuizPanel();
 fetch(DATA_URL).then(r=>{if(!r.ok)throw Error("ピクトグラムデータを読み込めません");return r.json();}).then(data=>{items=data;allItemsRandomized=[...items];for(let i=allItemsRandomized.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[allItemsRandomized[i],allItemsRandomized[j]]=[allItemsRandomized[j],allItemsRandomized[i]];}buildFilters();render();pickHeroSymbol();pickRandom();const m=location.hash.match(/^#pictogram-(\\d+)$/);if(m)openDetail(+m[1],false);}).catch(err=>{grid.innerHTML=`<p class="empty">${esc(err.message)}。ローカルサーバー経由で開いてください。</p>`;});
