@@ -41,7 +41,7 @@ async function shareX(){
   // native share target on the device.
   window.open("https://twitter.com/intent/tweet?text="+encodeURIComponent(text),"_blank","noopener");
 }
-search.addEventListener("input",()=>{query=search.value;render();});$("clearSearch").addEventListener("click",()=>{search.value="";query="";render();search.focus();});$("prevDetail").addEventListener("click",()=>{if(currentItem&&currentItem.id>1)openDetail(currentItem.id-1);});$("nextDetail").addEventListener("click",()=>{if(currentItem&&currentItem.id<items.length)openDetail(currentItem.id+1);});$("modalClose").addEventListener("click",closeDetail);$("modalBackdrop").addEventListener("click",closeDetail);document.addEventListener("keydown",e=>{if(e.key==="Escape")closeDetail();});$("menuToggle").addEventListener("click",()=>$("mainNav").classList.toggle("open"));document.querySelectorAll("#mainNav a").forEach(a=>a.addEventListener("click",()=>$("mainNav").classList.remove("open")));
+document.querySelectorAll("#mainNav a").forEach(a=>a.addEventListener("click",()=>{ $("mainNav").classList.remove("open"); if(a.getAttribute("href")==="#quiz"&&!modal.classList.contains("hidden"))closeDetail(); }));
 $("pickShuffle").addEventListener("click",pickRandom);$("shareNative").addEventListener("click",shareCurrent);$("shareX").addEventListener("click",shareX);$("copyUrl").addEventListener("click",()=>copyText(currentItem?itemUrl(currentItem):location.href));$("shareTop").addEventListener("click",()=>{currentItem=null;shareCurrent();});$("copyTop").addEventListener("click",()=>copyText(location.href.split("#")[0]));
 
 
@@ -66,6 +66,9 @@ function makeQuizQuestions(mode){
   });
 }
 function startQuiz(mode){
+  // Close any open pictogram detail dialog before entering quiz mode.
+  // This prevents the detail image/content from overlapping the quiz screen.
+  if(!modal.classList.contains("hidden"))closeDetail();
   quizMode=mode;quizQuestions=makeQuizQuestions(mode);quizIndex=0;quizScore=0;quizLocked=false;
   $("quizStart").classList.add("hidden");$("quizResult").classList.add("hidden");$("quizPlay").classList.remove("hidden");
   const labels={meaning:"意味当てクイズ",english:"英語表記クイズ",pictogram:"ピクトグラムクイズ"};
