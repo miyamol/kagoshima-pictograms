@@ -1,5 +1,10 @@
 // Quiz module extracted from app.js. Behavior and visible UI are intentionally unchanged.
 export function initQuiz({ getItems, modal, closeDetail }) {
+  // ES modules have their own scope; define helpers used by this module locally.
+  const $ = id => document.getElementById(id);
+  function esc(s) {
+    return String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  }
 // Ver.0.12.0: lightweight quiz using the existing pictogram data and images.
 
 // Ver.0.13.0: shareable quiz invitation and result.
