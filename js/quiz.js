@@ -11,6 +11,42 @@ function quizResultText(){const total=quizQuestions.length,rate=Math.round(quizS
 async function shareQuiz(kind){const isResult=kind==="result",title=isResult?"鹿児島弁クイズに挑戦！":"鹿児島弁ピクトグラムクイズ";const text=isResult?quizResultText():quizInviteText();const url=QUIZ_URL();if(navigator.share){try{await navigator.share({title,text,url});return;}catch(e){if(e&&e.name==="AbortError")return;}}try{await navigator.clipboard.writeText(text);alert("共有用の文章をコピーしました");}catch(e){prompt("共有用の文章をコピーしてください",text);}}
 function shareQuizX(kind){const text=kind==="result"?quizResultText():quizInviteText();window.open("https://twitter.com/intent/tweet?text="+encodeURIComponent(text),"_blank","noopener");}
 
+// Create a standalone result image without external libraries.
+function makeQuizResultBlob(){
+  const canvas=document.createElement("canvas");canvas.width=1200;canvas.height=630;
+  const ctx=canvas.getContext("2d");
+  const bg=ctx.createLinearGradient(0,0,1200,630);bg.addColorStop(0,"#172b62");bg.addColorStop(1,"#344f91");
+  ctx.fillStyle=bg;ctx.fillRect(0,0,1200,630);
+  ctx.fillStyle="rgba(255,255,255,.07)";ctx.beginPath();ctx.arc(1080,90,260,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.arc(80,620,190,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle="#f6a23a";ctx.fillRect(80,78,72,8);
+  ctx.textAlign="left";ctx.fillStyle="#ffffff";ctx.font="700 30px system-ui, sans-serif";ctx.fillText("鹿児島弁ピクトグラム",80,135);
+  ctx.fillStyle="#cbd6f4";ctx.font="600 22px system-ui, sans-serif";ctx.fillText("QUIZ RESULT",80,195);
+  ctx.font="700 38px system-ui, sans-serif";ctx.fillStyle="#ffffff";ctx.fillText(quizModeNames[quizMode],80,265);
+  const total=quizQuestions.length,rate=Math.round(quizScore/total*100);
+  ctx.fillStyle="#ffffff";ctx.font="800 112px system-ui, sans-serif";ctx.fillText(`${quizScore} / ${total}`,80,420);
+  ctx.fillStyle="#f6a23a";ctx.font="700 42px system-ui, sans-serif";ctx.fillText(`正答率 ${rate}%`,650,415);
+  ctx.fillStyle="#dce5ff";ctx.font="500 24px system-ui, sans-serif";ctx.fillText(rate===100?"全問正解！鹿児島弁マスター！": "あなたも鹿児島弁クイズに挑戦！",80,500);
+  ctx.fillStyle="#ffffff";ctx.font="600 20px system-ui, sans-serif";ctx.fillText("miyamol  |  鹿児島弁を、見て、読んで、楽しむ。",80,570);
+  ctx.textAlign="right";ctx.fillStyle="#dce5ff";ctx.font="500 18px system-ui, sans-serif";ctx.fillText("#鹿児島弁ピクトグラム",1120,605);
+  return new Promise(resolve=>canvas.toBlob(resolve,"image/png"));
+}
+async function downloadQuizResultImage(){
+  const blob=await makeQuizResultBlob();if(!blob){alert("画像を作成できませんでした。");return;}
+  const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="kagoshima-quiz-result.png";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+async function shareQuizResultImage(){
+  const blob=await makeQuizResultBlob();if(!blob){alert("画像を作成できませんでした。");return;}
+  const file=new File([blob],"kagoshima-quiz-result.png",{type:"image/png"});
+  if(navigator.canShare&&navigator.canShare({files:[file]})&&navigator.share){
+    try{await navigator.share({files:[file],title:"鹿児島弁ピクトグラムクイズ結果",text:quizResultText()});return;}
+    catch(e){if(e&&e.name==="AbortError")return;}
+  }
+  await downloadQuizResultImage();
+  try{await navigator.clipboard.writeText(quizResultText());alert("結果画像を保存しました。Xなどの投稿画面で画像を添付し、コピーした文章を貼り付けてください。");}
+  catch(e){alert("結果画像を保存しました。SNSの投稿画面で画像を添付してください。");}
+}
+
 let quizMode="meaning",quizQuestions=[],quizIndex=0,quizScore=0,quizLocked=false;
 const QUIZ_LENGTH=10;
 function shuffle(list){const a=[...list];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
@@ -84,6 +120,8 @@ $("quizShareTop").addEventListener("click",()=>shareQuiz("invite"));
 $("quizShareTopX").addEventListener("click",()=>shareQuizX("invite"));
 $("quizShareResult").addEventListener("click",()=>shareQuiz("result"));
 $("quizShareResultX").addEventListener("click",()=>shareQuizX("result"));
+$("quizDownloadResultImage").addEventListener("click",downloadQuizResultImage);
+$("quizShareResultImage").addEventListener("click",shareQuizResultImage);
 
 
 }
