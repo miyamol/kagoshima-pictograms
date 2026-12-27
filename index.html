@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#173da5">
 <meta name="description" content="鹿児島弁をピクトグラムで楽しむデジタル図鑑。意味を調べ、ピクトグラムを見て、画像を利用できます。">
 <title>鹿児島弁ピクトグラム図鑑</title>
-<link rel="stylesheet" href="styles.css?v=0.11.0">
+<link rel="stylesheet" href="styles.css?v=0.12.0">
 </head>
 <body>
 <header class="site-header">
@@ -14,7 +14,7 @@
     <span class="brand-mark"><img src="assets/hero-symbol-25.png" alt=""></span><span><strong>鹿児島弁ピクトグラム</strong><small>KAGOSHIMA DIALECT PICTOGRAMS</small></span>
   </a>
   <button class="menu-toggle" id="menuToggle" aria-label="メニューを開く">☰</button>
-  <nav id="mainNav"><a href="#collection">図鑑</a><a href="#about">プロジェクト</a><a href="#downloads">ダウンロード</a><a href="usage-policy.html">利用ガイドライン</a></nav>
+  <nav id="mainNav"><a href="#collection">図鑑</a><a href="#quiz">クイズ</a><a href="#about">プロジェクト</a><a href="#downloads">ダウンロード</a><a href="usage-policy.html">利用ガイドライン</a></nav>
 </header>
 <main>
 <section class="hero">
@@ -31,6 +31,36 @@
   <div class="section-heading"><div><p class="eyebrow">TODAY'S PICK</p><h2>今日のおすすめ鹿児島弁</h2></div></div>
   <div class="pick-card" id="pickCard"><div class="pick-art"><img id="pickImage" alt=""></div><div class="pick-copy"><span class="pick-no" id="pickNo"></span><h3 id="pickDialect"></h3><p class="pick-english" id="pickEnglish"></p><p id="pickMeaning"></p><div class="pick-actions"><button class="button-primary" id="pickDetail">詳しく見る</button><button class="button-secondary" id="pickShuffle">↻ 別のピクトグラムを見る</button></div></div></div>
 </section>
+
+<section class="section quiz-section" id="quiz">
+  <div class="section-heading"><div><p class="eyebrow">KAGOSHIMA DIALECT QUIZ</p><h2>鹿児島弁クイズ</h2></div><span class="count">全80問からランダム出題</span></div>
+  <p class="section-intro">ピクトグラムを見たり、英語風表記を読んだりしながら、鹿児島弁に挑戦してみましょう。</p>
+  <div class="quiz-start" id="quizStart">
+    <div class="quiz-mode-grid">
+      <button class="quiz-mode" data-mode="meaning"><span class="quiz-mode-icon">◉</span><strong>意味当てクイズ</strong><small>ピクトグラムを見て、鹿児島弁を当てよう。</small></button>
+      <button class="quiz-mode" data-mode="english"><span class="quiz-mode-icon">ABC</span><strong>英語表記クイズ</strong><small>英語風表記から、鹿児島弁を当てよう。</small></button>
+      <button class="quiz-mode" data-mode="pictogram"><span class="quiz-mode-icon">▦</span><strong>ピクトグラムクイズ</strong><small>意味を読んで、正しい図案を選ぼう。</small></button>
+    </div>
+    <p class="quiz-start-note">各コース10問・4択。正解すると解説が表示されます。</p>
+    <div class="quiz-share-start"><p>あなたは何問正解できる？ 友だちや家族にも挑戦してもらおう。</p><div class="quiz-share-actions"><button class="button-secondary" id="quizShareTop">クイズに誘う・共有する</button><button class="button-secondary" id="quizShareTopX">Xでシェア</button></div></div>
+  </div>
+  <div class="quiz-play hidden" id="quizPlay" aria-live="polite">
+    <div class="quiz-progress-row"><span id="quizModeLabel"></span><span id="quizProgressText">1 / 10</span></div>
+    <div class="quiz-progress"><span id="quizProgressBar"></span></div>
+    <div class="quiz-question-card">
+      <p class="quiz-question-number" id="quizQuestionNumber">QUESTION 01</p>
+      <h3 id="quizQuestion">問題</h3>
+      <div class="quiz-prompt-image hidden" id="quizPromptImageWrap"><img id="quizPromptImage" alt=""></div>
+      <div class="quiz-choices" id="quizChoices"></div>
+      <div class="quiz-feedback hidden" id="quizFeedback" role="status"><strong id="quizFeedbackTitle"></strong><p id="quizFeedbackText"></p><button class="button-primary" id="quizNext">次の問題へ →</button></div>
+    </div>
+    <button class="button-secondary quiz-exit" id="quizExit">クイズをやめる</button>
+  </div>
+  <div class="quiz-result hidden" id="quizResult" aria-live="polite">
+    <p class="eyebrow">QUIZ COMPLETE</p><h3>チャレンジ終了！</h3><div class="quiz-score"><strong id="quizScore">0 / 10</strong><span id="quizRate">正答率 0%</span></div><p id="quizResultMessage"></p><div class="quiz-result-share"><p class="quiz-share-callout">あなたの結果をシェアして、みんなで鹿児島弁に挑戦！</p><div class="quiz-share-actions"><button class="button-primary" id="quizShareResult">結果をシェアする</button><button class="button-secondary" id="quizShareResultX">Xでシェア</button></div></div><div class="quiz-result-actions"><button class="button-primary" id="quizRetry">同じクイズに再挑戦</button><button class="button-secondary" id="quizHome">クイズ選択に戻る</button></div>
+  </div>
+</section>
+
 <section class="search-section" aria-label="ピクトグラム検索">
   <label class="searchbox"><span>⌕</span><input id="searchInput" type="search" placeholder="鹿児島弁・意味・英語風表記から検索" autocomplete="off"><button id="clearSearch" aria-label="検索をクリア">×</button></label>
   <div class="search-hint">例：わっぜ ／ 疲れた ／ DAY LATER</div>
@@ -92,5 +122,5 @@
     </div>
   </article>
 </div>
-<script src="app.js"></script>
+<script src="app.js?v=0.12.0"></script>
 </body></html>
