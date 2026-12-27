@@ -104,3 +104,94 @@ footer{background:#142d75;color:#dce5ff;text-align:center;padding:30px 20px;font
     padding: 8px;
   }
 }
+
+
+/* Ver.0.11.1: mobile layout corrections */
+@media (max-width: 650px) {
+  /* Keep the hero call-to-action on one readable line on narrow screens. */
+  .hero {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 26px;
+    min-height: 0;
+    padding: 38px 24px 42px;
+  }
+  .hero-copy {
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+  }
+  .hero .primary-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: auto;
+    max-width: 100%;
+    min-height: 48px;
+    white-space: nowrap;
+    flex: 0 0 auto;
+    gap: 14px;
+    padding: 12px 20px;
+    border-radius: 999px;
+    line-height: 1.3;
+  }
+  .hero-art {
+    align-self: center;
+    margin: 0 18px 0 0;
+    flex: 0 0 145px;
+    width: 145px;
+    height: 145px;
+  }
+  .hero-circle {
+    width: 96px;
+    height: 96px;
+    padding: 10px;
+  }
+  .hero-tag {
+    right: -15px;
+    bottom: -5px;
+  }
+
+  /* The detail navigation is a <nav> too; override the global mobile
+     navigation menu rules so it remains in normal document flow. */
+  .modal nav.detail-navigation {
+    display: flex;
+    position: static;
+    inset: auto;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 12px 0;
+    margin: 14px 0 4px;
+    gap: 6px;
+    background: transparent;
+    border: 0;
+  }
+  .modal nav.detail-navigation button {
+    display: block;
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 10px 8px;
+    font-size: 10px;
+    line-height: 1.45;
+    white-space: normal;
+  }
+  .modal nav.detail-navigation span {
+    flex: 0 0 auto;
+    min-width: 42px;
+    text-align: center;
+    font-size: 11px;
+  }
+}
+
+@media (max-width: 380px) {
+  .hero { padding-left: 20px; padding-right: 20px; }
+  .hero h1 { font-size: 31px; }
+  .hero-art { flex-basis: 132px; width: 132px; height: 132px; }
+  .hero-circle { width: 88px; height: 88px; }
+  .modal { padding: 8px; }
+  .modal-panel { max-height: 96vh; border-radius: 14px; }
+  .modal-content { padding: 20px 18px; }
+  .modal nav.detail-navigation button { font-size: 9px; padding: 9px 5px; }
+}
