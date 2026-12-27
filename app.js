@@ -41,6 +41,16 @@ async function shareX(){
   // native share target on the device.
   window.open("https://twitter.com/intent/tweet?text="+encodeURIComponent(text),"_blank","noopener");
 }
+// Restore the standard pictogram detail controls (regression fix in Ver.0.13.3).
+search.addEventListener("input",()=>{query=search.value;render();});
+$("clearSearch").addEventListener("click",()=>{search.value="";query="";render();search.focus();});
+$("prevDetail").addEventListener("click",()=>{if(currentItem&&currentItem.id>1)openDetail(currentItem.id-1);});
+$("nextDetail").addEventListener("click",()=>{if(currentItem&&currentItem.id<items.length)openDetail(currentItem.id+1);});
+$("modalClose").addEventListener("click",closeDetail);
+$("modalBackdrop").addEventListener("click",closeDetail);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!modal.classList.contains("hidden"))closeDetail();});
+$("menuToggle").addEventListener("click",()=>$("mainNav").classList.toggle("open"));
+
 function openQuizPanel(){
   if(!modal.classList.contains("hidden"))closeDetail();
   $("quizPanel").classList.remove("hidden");
