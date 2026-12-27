@@ -248,3 +248,8 @@ footer{background:#142d75;color:#dce5ff;text-align:center;padding:30px 20px;font
 .quiz-choice img{display:block;position:static!important;width:100%!important;max-width:100%!important;max-height:125px!important;height:125px!important;object-fit:contain!important;}
 .quiz-section img{max-width:100%;}
 @media(max-width:650px){.quiz-entry{align-items:stretch;flex-direction:column;gap:10px;padding:15px}.quiz-entry button{width:100%}}
+
+
+/* Ver.0.15.0: result image export and native image sharing controls. */
+.quiz-result-share .quiz-share-actions{gap:10px}
+.quiz-result-share .quiz-share-actions button{min-height:42px}
