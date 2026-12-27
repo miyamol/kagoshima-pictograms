@@ -13,7 +13,34 @@ function pickHeroSymbol(){const ids=[25,21,22];const id=ids[Math.floor(Math.rand
 function pickRandom(){let pool=items.filter(x=>x.id!==lastPick);const x=pool[Math.floor(Math.random()*pool.length)];lastPick=x.id;$("pickImage").src=x.image;$("pickImage").alt=x.dialect;$("pickNo").textContent=`NO. ${String(x.id).padStart(2,"0")}`;$("pickDialect").textContent=x.dialect;$("pickEnglish").textContent=x.english;$("pickMeaning").textContent=x.meaning;$("pickDetail").onclick=()=>openDetail(x.id);}
 async function copyText(text){try{await navigator.clipboard.writeText(text);alert("URLをコピーしました");}catch(e){prompt("URLをコピーしてください",text);}}
 async function shareCurrent(){const url=currentItem?itemUrl(currentItem):location.href.split("#")[0];const title=currentItem?`${currentItem.dialect}｜鹿児島弁ピクトグラム`:"鹿児島弁ピクトグラム";const text=currentItem?`${currentItem.dialect}（${currentItem.english}）：${currentItem.meaning}`:"鹿児島弁をピクトグラムで楽しむデジタル図鑑";if(navigator.share){try{await navigator.share({title,text,url});}catch(e){}}else copyText(url);}
-function shareX(){const url=currentItem?itemUrl(currentItem):location.href.split("#")[0];const text=currentItem?`${currentItem.dialect}（${currentItem.english}）｜${currentItem.meaning}`:"鹿児島弁ピクトグラム図鑑";window.open("https://twitter.com/intent/tweet?text="+encodeURIComponent(text)+"&url="+encodeURIComponent(url),"_blank","noopener");}
+async function shareX(){
+  const url=currentItem?itemUrl(currentItem):location.href.split("#")[0];
+  const hashtag="#鹿児島弁ピクトグラム";
+  const text=currentItem?`${currentItem.dialect}（${currentItem.english}）｜${currentItem.meaning}\n鹿児島弁ピクトグラム図鑑 ${url}\n${hashtag}`:`鹿児島弁ピクトグラム図鑑 ${url}\n${hashtag}`;
+  // On browsers that support sharing files, pass the actual pictogram image
+  // to the operating-system share sheet. The user can then choose X.
+  if(currentItem&&navigator.share&&navigator.canShare){
+    try{
+      const response=await fetch(new URL(currentItem.image,document.baseURI));
+      if(!response.ok)throw new Error("画像を取得できませんでした");
+      const blob=await response.blob();
+      const ext=(blob.type.split("/")[1]||"png").replace("jpeg","jpg");
+      const file=new File([blob],`${String(currentItem.id).padStart(2,"0")}_${currentItem.dialect}.${ext}`,{type:blob.type||"image/png"});
+      const payload={files:[file],title:`${currentItem.dialect}｜鹿児島弁ピクトグラム`,text};
+      if(navigator.canShare({files:[file]})){
+        await navigator.share(payload);
+        return;
+      }
+    }catch(e){
+      if(e&&e.name==="AbortError")return;
+      console.warn("画像付き共有に対応していないため、URL共有に切り替えます",e);
+    }
+  }
+  // Fallback: X's web intent shares text and a link. X's intent URL cannot
+  // attach a local image file, so file attachment requires a compatible
+  // native share target on the device.
+  window.open("https://twitter.com/intent/tweet?text="+encodeURIComponent(text),"_blank","noopener");
+}
 search.addEventListener("input",()=>{query=search.value;render();});$("clearSearch").addEventListener("click",()=>{search.value="";query="";render();search.focus();});$("prevDetail").addEventListener("click",()=>{if(currentItem&&currentItem.id>1)openDetail(currentItem.id-1);});$("nextDetail").addEventListener("click",()=>{if(currentItem&&currentItem.id<items.length)openDetail(currentItem.id+1);});$("modalClose").addEventListener("click",closeDetail);$("modalBackdrop").addEventListener("click",closeDetail);document.addEventListener("keydown",e=>{if(e.key==="Escape")closeDetail();});$("menuToggle").addEventListener("click",()=>$("mainNav").classList.toggle("open"));document.querySelectorAll("#mainNav a").forEach(a=>a.addEventListener("click",()=>$("mainNav").classList.remove("open")));
 $("pickShuffle").addEventListener("click",pickRandom);$("shareNative").addEventListener("click",shareCurrent);$("shareX").addEventListener("click",shareX);$("copyUrl").addEventListener("click",()=>copyText(currentItem?itemUrl(currentItem):location.href));$("shareTop").addEventListener("click",()=>{currentItem=null;shareCurrent();});$("copyTop").addEventListener("click",()=>copyText(location.href.split("#")[0]));
 fetch(DATA_URL).then(r=>{if(!r.ok)throw Error("ピクトグラムデータを読み込めません");return r.json();}).then(data=>{items=data;allItemsRandomized=[...items];for(let i=allItemsRandomized.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[allItemsRandomized[i],allItemsRandomized[j]]=[allItemsRandomized[j],allItemsRandomized[i]];}buildFilters();render();pickHeroSymbol();pickRandom();const m=location.hash.match(/^#pictogram-(\\d+)$/);if(m)openDetail(+m[1],false);}).catch(err=>{grid.innerHTML=`<p class="empty">${esc(err.message)}。ローカルサーバー経由で開いてください。</p>`;});

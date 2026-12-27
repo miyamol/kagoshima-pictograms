@@ -50,3 +50,18 @@ Ver.0.9.2：19番「ひっとべ」の英語表記を HitToBe に統一し、備
 Ver.0.10.0：詳細画面の「備考」と「図案・制作エピソード」を統合し、「ひとこと」に変更。既存の説明・備考を新フィールド hitoKoto にまとめ、使用例欄は維持。19番「ひっとべ」のHitToBe表記と前向きな備考を反映。
 
 Ver.0.11.0：全80点の「ひとこと」を統合確定稿に更新。本文中の呼称を「作品」ではなく「ピクトグラム」に統一。使用例欄は独立して維持。
+
+
+Ver.0.11.1 (mobile layout adjustment)
+- Fixed the hero call-to-action wrapping vertically on narrow smartphone screens.
+- Fixed the detail navigation being positioned as the global mobile menu because both use the nav element.
+- Kept the detail navigation in normal flow and improved button sizing on small screens.
+
+
+Ver.0.11.2 (image sharing update)
+- On supported mobile browsers, “Xでシェア” opens the native share sheet with the current pictogram image attached as a file, plus post text and its page URL.
+- If file sharing is unavailable, falls back to X web intent with text and URL; the X web intent cannot attach image files directly.
+
+
+Ver.0.11.3 (X hashtag)
+- Added #鹿児島弁ピクトグラム to X share text, including image-file sharing and web-intent fallback.
