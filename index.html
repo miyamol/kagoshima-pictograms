@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#173da5">
+<meta name="description" content="鹿児島弁をピクトグラムで楽しむデジタル図鑑。意味を調べ、ピクトグラムを見て、画像を利用できます。">
+<title>鹿児島弁ピクトグラム図鑑</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="#" aria-label="トップへ">
+    <span class="brand-mark">K</span><span><strong>鹿児島弁ピクトグラム</strong><small>KAGOSHIMA DIALECT PICTOGRAMS</small></span>
+  </a>
+  <button class="menu-toggle" id="menuToggle" aria-label="メニューを開く">☰</button>
+  <nav id="mainNav"><a href="#collection">図鑑</a><a href="#about">プロジェクト</a><a href="#downloads">ダウンロード</a></nav>
+</header>
+<main>
+<section class="hero">
+  <div class="hero-copy">
+    <p class="eyebrow">KAGOSHIMA DIALECT × PICTOGRAM</p>
+    <h1>鹿児島弁を、<br>見て楽しむ。</h1>
+    <p>鹿児島のことばを、シンプルな図形で表現。<br>見て、知って、使って楽しむピクトグラム図鑑です。</p>
+    <a class="primary-link" href="#collection">ピクトグラムを見る <span>→</span></a>
+  </div>
+  <div class="hero-art"><div class="hero-circle">K</div><div class="hero-tag">80<br><small>PICTOGRAMS</small></div></div>
+</section>
+
+<section class="daily-pick section" id="dailyPick">
+  <div class="section-heading"><div><p class="eyebrow">TODAY'S PICK</p><h2>今日のおすすめ鹿児島弁</h2></div></div>
+  <div class="pick-card" id="pickCard"><div class="pick-art"><img id="pickImage" alt=""></div><div class="pick-copy"><span class="pick-no" id="pickNo"></span><h3 id="pickDialect"></h3><p class="pick-english" id="pickEnglish"></p><p id="pickMeaning"></p><div class="pick-actions"><button class="button-primary" id="pickDetail">詳しく見る</button><button class="button-secondary" id="pickShuffle">↻ 別のピクトグラムを見る</button></div></div></div>
+</section>
+<section class="search-section" aria-label="ピクトグラム検索">
+  <label class="searchbox"><span>⌕</span><input id="searchInput" type="search" placeholder="鹿児島弁・意味・英語風表記から検索" autocomplete="off"><button id="clearSearch" aria-label="検索をクリア">×</button></label>
+  <div class="search-hint">例：わっぜ ／ 疲れた ／ DAY LATER</div>
+</section>
+
+<section class="section" id="collection">
+  <div class="section-heading"><div><p class="eyebrow">PICTOGRAM COLLECTION</p><h2>ピクトグラム図鑑</h2></div><span class="count" id="resultCount">40ピクトグラム</span></div>
+  <div class="filters" id="filters"><button class="filter active" data-category="すべて">すべて</button></div>
+  <div class="grid" id="cardGrid" aria-live="polite"></div>
+  <p class="empty hidden" id="emptyState">該当するピクトグラムが見つかりませんでした。別の言葉で検索してみてください。</p>
+</section>
+
+<div class="share-top">
+  <button class="button-secondary" id="shareTop">このサイトを共有</button>
+  <button class="button-secondary" id="copyTop">トップページURLをコピー</button>
+</div>
+
+<section class="feature-band" id="about">
+  <div><p class="eyebrow">ABOUT THE PROJECT</p><h2>ことばを、かたちに。</h2>
+  <p>鹿児島弁の響きや意味を、できるだけ少ない図形で表現するプロジェクトです。英語のように見えるユニークな表記も、表記の楽しみのひとつです。</p>
+  <p class="small-note">ピクトグラムの意味・用例・地域差などの解説は、確認・追記しながら順次充実させていきます。</p></div>
+  <div class="feature-symbol">ことば<br><span>×</span><br>かたち</div>
+</section>
+
+<section class="section download-section" id="downloads">
+  <div class="section-heading"><div><p class="eyebrow">DOWNLOAD</p><h2>画像を利用する</h2></div></div>
+  <p class="section-intro">ピクトグラム画像や一覧シートを保存できます。利用条件を確認のうえご利用ください。</p>
+  <div class="download-cards">
+    <a class="download-card" href="assets/sheets/all-80.png" download><span class="download-icon">▦</span><strong>80点のピクトグラム一覧シート</strong><small>PNG形式・全ピクトグラム</small><span class="download-arrow">↓ 保存する</span></a>
+    <a class="download-card" href="usage-policy.html"><span class="download-icon">ⓘ</span><strong>利用について</strong><small>著作権・利用条件の確認</small><span class="download-arrow">→ 詳細を見る</span></a>
+  </div>
+</section>
+</main>
+<footer><div class="footer-brand">鹿児島弁ピクトグラム</div><p>本サイトはピクトグラムの紹介・方言学習を目的とした試作版です。</p><p>© 鹿児島弁ピクトグラム 制作者</p><a href="usage-policy.html">著作権・利用条件</a></footer>
+
+<div class="modal hidden" id="detailModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal-backdrop" id="modalBackdrop"></div>
+  <article class="modal-panel">
+    <button class="modal-close" id="modalClose" aria-label="閉じる">×</button>
+    <div class="modal-image-wrap"><img id="modalImage" alt=""></div>
+    <div class="modal-content">
+      <p class="eyebrow" id="modalNumber"></p><h2 id="modalTitle"></h2><p class="modal-english" id="modalEnglish"></p>
+      <div class="meaning-box"><span>意味</span><p id="modalMeaning"></p></div>
+      <div class="meaning-box"><span>読み方</span><p id="modalReading"></p></div>
+      <div class="meaning-box"><span>使用例</span><p id="modalUsage"></p></div>
+      <div class="meaning-box"><span>備考</span><p id="modalNote"></p></div>
+      <div class="meaning-box"><span>図案・制作エピソード</span><p id="modalDescription"></p></div>
+      <div class="meaning-box"><span>英語風表記の由来</span><p id="modalEnglishStory"></p></div>
+      <div class="meaning-box"><span>関連するピクトグラム</span><p id="modalRelated"></p></div>
+      <p class="modal-category" id="modalCategory"></p>
+      <nav class="detail-navigation" aria-label="ピクトグラム間の移動">
+        <button type="button" class="button-secondary" id="prevDetail">← 前のピクトグラム</button>
+        <span id="detailPosition" aria-live="polite"></span>
+        <button type="button" class="button-secondary" id="nextDetail">次のピクトグラム →</button>
+      </nav>
+      <div class="share-actions"><button id="shareNative" class="button-secondary">共有する</button><button id="shareX" class="button-secondary">Xでシェア</button><button id="copyUrl" class="button-secondary">URLをコピー</button></div>
+      <div class="modal-actions"><a id="downloadOriginal" class="button-primary" download>白背景PNGを保存</a><a id="downloadTransparent" class="button-secondary" download>背景透過PNGを保存</a></div>
+      <p class="small-note">関連・重複する言葉でも、英語風表記やピクトグラムのデザイン上、綴りや表現を変更している場合があります。</p>
+    </div>
+  </article>
+</div>
+<script src="app.js"></script>
+</body></html>
