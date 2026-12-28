@@ -10,6 +10,7 @@ export function initQuiz({ getItems, modal, closeDetail }) {
 // Ver.0.13.0: shareable quiz invitation and result.
 // Ver.0.13.2: open quiz panel on demand and isolate quiz image rendering.
 // Ver.0.16.4: four progressive quiz modes with unambiguous answer choices.
+// Ver.0.16.5: textless pictograms for meaning/dialect modes; clearer mode icons.
 const QUIZ_URL=()=>location.href.split("#")[0]+"#quiz";
 const quizModeNames={english:"英語表記クイズ",pictogram:"ピクトグラムクイズ",pictogramMeaning:"ピクトー意味クイズ",pictogramDialect:"ピクトー鹿児島弁クイズ"};
 function quizInviteText(){return `鹿児島弁ピクトグラムクイズに挑戦しよう！\nあなたは10問中何問正解できる？\n${QUIZ_URL()}\n#鹿児島弁ピクトグラム #鹿児島弁クイズ`;}
@@ -97,7 +98,7 @@ function renderQuizQuestion(){
   if(imagePrompt){
     const promptText=quizMode==="pictogramMeaning"?"このピクトグラムが表している意味は？":"このピクトグラムに対応する鹿児島弁は？";
     $("quizQuestion").textContent=promptText;
-    promptImage.removeAttribute("src");promptImageWrap.classList.remove("hidden");promptImage.src=a.image;promptImage.alt="文字情報のないピクトグラム";
+    promptImage.removeAttribute("src");promptImageWrap.classList.remove("hidden");promptImage.src=`assets/quiz-textless/${String(a.id).padStart(2,"0")}.png`;promptImage.alt="文字情報のないピクトグラム";
   }else if(quizMode==="english"){
     $("quizQuestion").textContent=`「${a.english}」に対応する鹿児島弁は？`;
     promptImageWrap.classList.add("hidden");promptImage.removeAttribute("src");
