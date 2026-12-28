@@ -1,0 +1,19 @@
+鹿児島弁ピクトグラム Webアプリ
+Version: v0.16.5
+Base: v0.16.4
+
+Changes
+1. Quiz mode icon refinement
+   - Replaced the text-like icons in ピクトー意味クイズ and ピクトー鹿児島弁クイズ with clear inline SVG icons (image and speech bubble).
+   - Added consistent SVG sizing and stroke styling.
+2. Textless pictogram quiz images
+   - Added 80 approved textless pictogram images under assets/quiz-textless/ (01.png–80.png).
+   - ピクトー意味クイズ and ピクトー鹿児島弁クイズ now display the matching textless image based on pictogram ID.
+   - Other quiz modes and original pictogram image assets remain unchanged.
+
+Validation
+- Confirmed 80/80 data IDs have matching textless PNG files.
+- Confirmed all 80 PNG files decode successfully.
+- JavaScript syntax check passed (node --check js/quiz.js).
+- ZIP integrity check passed after packaging.
+- No live browser/device testing or GitHub deployment was performed.
