@@ -204,11 +204,11 @@ footer{background:#142d75;color:#dce5ff;text-align:center;padding:30px 20px;font
 /* Ver.0.12.0: quiz tab */
 .quiz-section{scroll-margin-top:90px}
 .quiz-section .section-intro{margin-top:-8px;margin-bottom:22px}
-.quiz-mode-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.quiz-mode-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .quiz-mode{appearance:none;text-align:left;border:1px solid var(--line);border-radius:15px;background:#fff;padding:22px;display:flex;flex-direction:column;align-items:flex-start;gap:8px;cursor:pointer;color:var(--ink);font:inherit;transition:.18s ease;min-width:0}
 .quiz-mode:hover{border-color:#9fb2ed;background:#fbfcff;transform:translateY(-2px);box-shadow:0 10px 24px #142d6a12}
 .quiz-mode-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:var(--pale);color:var(--blue);font-size:19px;font-weight:800}
-.quiz-mode strong{font-size:15px}.quiz-mode small{font-size:11px;color:var(--muted);line-height:1.7}
+.quiz-mode strong{font-size:15px}.quiz-mode small{font-size:11px;color:var(--muted);line-height:1.7}.quiz-difficulty{display:inline-block;margin-left:5px;color:var(--blue);font-size:11px;letter-spacing:1px}.quiz-mode-max{border-color:#d9b56d;background:linear-gradient(135deg,#fffdf7,#fff9eb)}.quiz-mode-max .quiz-mode-icon{background:#fff0cf;color:#8a5a00}.quiz-mode-max .quiz-difficulty{color:#946000}
 .quiz-start-note{font-size:11px;color:var(--muted);text-align:center;margin:17px 0 0}
 .quiz-play,.quiz-result{max-width:800px;margin:0 auto}
 .quiz-progress-row{display:flex;justify-content:space-between;gap:12px;font-size:12px;font-weight:700;color:var(--blue);margin-bottom:8px}
@@ -258,3 +258,12 @@ footer{background:#142d75;color:#dce5ff;text-align:center;padding:30px 20px;font
 /* Ver.0.15.0: result image export and native image sharing controls. */
 .quiz-result-share .quiz-share-actions{gap:10px}
 .quiz-result-share .quiz-share-actions button{min-height:42px}
+
+/* Ver.0.16.3: home-screen installation guide entry point. */
+.home-guide-link{display:inline-flex;align-items:center;gap:12px;margin-top:14px;padding:12px 18px;border:1px solid #ffffff80;border-radius:999px;color:#fff;text-decoration:none;font-size:13px;font-weight:700;transition:background .18s ease}
+.home-guide-link:hover{background:#ffffff18}
+
+/* Ver.0.16.4: four progressive quiz courses. */
+.quiz-mode-grid{align-items:stretch}
+.quiz-mode{height:100%}
+.quiz-mode-max:hover{border-color:#c99b42;background:#fffaf0}

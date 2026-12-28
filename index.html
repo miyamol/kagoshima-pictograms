@@ -11,7 +11,7 @@
 <link rel="manifest" href="site.webmanifest">
 <meta name="description" content="鹿児島弁をピクトグラムで楽しむデジタル図鑑。意味を調べ、ピクトグラムを見て、画像を利用できます。">
 <title>鹿児島弁ピクトグラム</title>
-<link rel="stylesheet" href="styles.css?v=0.16.3">
+<link rel="stylesheet" href="styles.css?v=0.16.4">
 </head>
 <body>
 <header class="site-header">
@@ -19,7 +19,7 @@
     <span class="brand-mark"><img src="assets/hero-symbol-25.png" alt=""></span><span><strong>鹿児島弁ピクトグラム</strong><small>KAGOSHIMA DIALECT PICTOGRAMS</small></span>
   </a>
   <button class="menu-toggle" id="menuToggle" aria-label="メニューを開く" aria-expanded="false">☰</button>
-  <nav id="mainNav"><a href="#collection">図鑑</a><a href="#quiz">クイズ</a><a href="#about">プロジェクト</a><a href="#downloads">ダウンロード</a><a href="home-screen.html">ホーム画面に追加</a><a href="usage-policy.html">利用ガイドライン</a></nav>
+  <nav id="mainNav"><a href="#collection">図鑑</a><a href="#quiz">クイズ</a><a href="#about">プロジェクト</a><a href="#downloads">ダウンロード</a><a href="usage-policy.html">利用ガイドライン</a><a href="home-screen-guide.html">ホーム画面に追加</a></nav>
   <div class="header-counter" id="headerCounter" aria-label="サイト全体の累計訪問数">
     <span class="header-counter-label">TOTAL VISITS</span>
     <span class="header-counter-value" id="headerCounterValue" aria-live="polite">---</span>
@@ -32,6 +32,7 @@
     <h1>鹿児島弁を、<br>見て楽しむ。</h1>
     <p>鹿児島のことばを、シンプルな図形で表現。<br>見て、知って、使って楽しむピクトグラム図鑑です。</p>
     <a class="primary-link" href="#collection">ピクトグラムを見る <span>→</span></a>
+    <a class="home-guide-link" href="home-screen-guide.html">iPhoneのホーム画面に追加する方法 <span>→</span></a>
   </div>
   <div class="hero-art"><div class="hero-circle"><img id="heroSymbol" src="assets/hero-symbol-25.png" alt="よんごひんご"></div><div class="hero-tag">80<br><small>PICTOGRAMS</small></div></div>
 </section>
@@ -44,18 +45,19 @@
 <section class="section quiz-section" id="quiz">
   <div class="section-heading"><div><p class="eyebrow">KAGOSHIMA DIALECT QUIZ</p><h2>鹿児島弁クイズ</h2></div><span class="count">全80問からランダム出題</span></div>
   <div class="quiz-entry" id="quizEntry">
-    <p>鹿児島弁、何問わかる？ 3つのコースに挑戦してみよう。</p>
+    <p>鹿児島弁、何問わかる？ 4つのコースに挑戦してみよう。</p>
     <button class="button-primary" id="quizOpen" type="button">クイズに挑戦する →</button>
   </div>
   <div class="quiz-panel hidden" id="quizPanel">
-  <p class="section-intro">ピクトグラムを見たり、英語風表記を読んだりしながら、鹿児島弁に挑戦してみましょう。</p>
+  <p class="section-intro">英語風表記・意味・ピクトグラムから、鹿児島弁のことばを楽しく学ぼう。難易度別の4コースに挑戦！</p>
   <div class="quiz-start" id="quizStart">
     <div class="quiz-mode-grid">
-      <button class="quiz-mode" data-mode="meaning"><span class="quiz-mode-icon">◉</span><strong>意味当てクイズ</strong><small>ピクトグラムを見て、鹿児島弁を当てよう。</small></button>
-      <button class="quiz-mode" data-mode="english"><span class="quiz-mode-icon">ABC</span><strong>英語表記クイズ</strong><small>英語風表記から、鹿児島弁を当てよう。</small></button>
-      <button class="quiz-mode" data-mode="pictogram"><span class="quiz-mode-icon">▦</span><strong>ピクトグラムクイズ</strong><small>意味を読んで、正しい図案を選ぼう。</small></button>
+      <button class="quiz-mode" data-mode="english"><span class="quiz-mode-icon">ABC</span><strong>英語表記クイズ <span class="quiz-difficulty">☆</span></strong><small>英語風表記から、鹿児島弁を当てよう。</small></button>
+      <button class="quiz-mode" data-mode="pictogram"><span class="quiz-mode-icon">▦</span><strong>ピクトグラムクイズ <span class="quiz-difficulty">☆☆</span></strong><small>意味を読んで、正しい図案を選ぼう。</small></button>
+      <button class="quiz-mode" data-mode="pictogramMeaning"><span class="quiz-mode-icon">絵→意</span><strong>ピクトー意味クイズ <span class="quiz-difficulty">☆☆☆</span></strong><small>文字なしのピクトグラムを見て、意味を当てよう。</small></button>
+      <button class="quiz-mode quiz-mode-max" data-mode="pictogramDialect"><span class="quiz-mode-icon">絵→弁</span><strong>ピクトー鹿児島弁クイズ <span class="quiz-difficulty">MAX</span></strong><small>文字なしのピクトグラムを見て、鹿児島弁を当てよう。</small></button>
     </div>
-    <p class="quiz-start-note">各コース10問・4択。正解すると解説が表示されます。</p>
+    <p class="quiz-start-note">各コース10問・4択。正解すると、鹿児島弁・意味・英語風表記の解説が表示されます。</p>
     <div class="quiz-share-start"><p>あなたは何問正解できる？ 友だちや家族にも挑戦してもらおう。</p><div class="quiz-share-actions"><button class="button-secondary" id="quizShareTop">クイズに誘う・共有する</button><button class="button-secondary" id="quizShareTopX">Xでシェア</button></div></div>
   </div>
   <div class="quiz-play hidden" id="quizPlay" aria-live="polite">
@@ -91,7 +93,6 @@
 <div class="share-top">
   <button class="button-secondary" id="shareTop">このサイトを共有</button>
   <button class="button-secondary" id="copyTop">トップページURLをコピー</button>
-  <a class="button-secondary" href="home-screen.html">iPhoneのホーム画面に追加する方法 →</a>
 </div>
 
 <section class="feature-band" id="about">
@@ -111,7 +112,7 @@
   </div>
 </section>
 </main>
-<footer><div class="footer-brand">鹿児島弁ピクトグラム</div><p>鹿児島弁を、見て、読んで、楽しむ。</p><p>© 宮元一賢（Miyamol）</p><a href="usage-policy.html">利用ガイドライン</a> · <a href="https://x.com/38mo1" target="_blank" rel="noopener">お問い合わせ（X @38mo1）</a><p class="app-version">Version 0.16.3</p></footer>
+<footer><div class="footer-brand">鹿児島弁ピクトグラム</div><p>鹿児島弁を、見て、読んで、楽しむ。</p><p>© 宮元一賢（Miyamol）</p><a href="usage-policy.html">利用ガイドライン</a> · <a href="home-screen-guide.html">ホーム画面に追加</a> · <a href="https://x.com/38mo1" target="_blank" rel="noopener">お問い合わせ（X @38mo1）</a><p class="app-version">Version 0.16.4</p></footer>
 
 <div class="modal hidden" id="detailModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
   <div class="modal-backdrop" id="modalBackdrop"></div>
@@ -165,5 +166,5 @@
     });
 })();
 </script>
-<script type="module" src="app.js?v=0.16.3"></script>
+<script type="module" src="app.js?v=0.16.4"></script>
 </body></html>
