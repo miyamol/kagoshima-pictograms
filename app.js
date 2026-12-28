@@ -11,12 +11,18 @@ function openDetail(id,updateHash=true){const x=items.find(v=>v.id===id);if(!x)r
 function closeDetail(){modal.classList.add("hidden");document.body.style.overflow="";if(location.hash.startsWith("#pictogram-"))history.replaceState(null,"",location.pathname+location.search);}
 function pickHeroSymbol(){const ids=[25,21,22];const id=ids[Math.floor(Math.random()*ids.length)];const names={25:"よんごひんご",21:"なんかかる",22:"からう"};const el=$("heroSymbol");if(el){el.src=`assets/hero-symbol-${id}.png`;el.alt=names[id];}}
 function pickRandom(){let pool=items.filter(x=>x.id!==lastPick);const x=pool[Math.floor(Math.random()*pool.length)];lastPick=x.id;$("pickImage").src=x.image;$("pickImage").alt=x.dialect;$("pickNo").textContent=`NO. ${String(x.id).padStart(2,"0")}`;$("pickDialect").textContent=x.dialect;$("pickEnglish").textContent=x.english;$("pickMeaning").textContent=x.meaning;$("pickDetail").onclick=()=>openDetail(x.id);}
-async function copyText(text){try{await navigator.clipboard.writeText(text);alert("URLをコピーしました");}catch(e){prompt("URLをコピーしてください",text);}}
-async function shareCurrent(){const url=currentItem?itemUrl(currentItem):location.href.split("#")[0];const title=currentItem?`${currentItem.dialect}｜鹿児島弁ピクトグラム`:"鹿児島弁ピクトグラム";const text=currentItem?`${currentItem.dialect}（${currentItem.english}）：${currentItem.meaning}`:"鹿児島弁をピクトグラムで楽しむデジタル図鑑";if(navigator.share){try{await navigator.share({title,text,url});}catch(e){}}else copyText(url);}
+async function copyText(text){try{await navigator.clipboard.writeText(text);alert("コピーしました");}catch(e){prompt("URLをコピーしてください",text);}}
+async function shareCurrent(){
+  const url=currentItem?itemUrl(currentItem):location.href.split("#")[0];
+  const title=currentItem?`${currentItem.dialect}｜鹿児島弁ピクトグラム`:"鹿児島弁ピクトグラム";
+  const hashtag="#鹿児島弁ピクトグラム";
+  const text=currentItem?`${currentItem.dialect}（${currentItem.english}）\n${currentItem.meaning}\n${url}\n${hashtag}`:`鹿児島弁ピクトグラム\n${url}\n${hashtag}`;
+  if(navigator.share){try{await navigator.share({title,text});}catch(e){}}else copyText(text);
+}
 async function shareX(){
   const url=currentItem?itemUrl(currentItem):location.href.split("#")[0];
   const hashtag="#鹿児島弁ピクトグラム";
-  const text=currentItem?`${currentItem.dialect}（${currentItem.english}）｜${currentItem.meaning}\n鹿児島弁ピクトグラム図鑑 ${url}\n${hashtag}`:`鹿児島弁ピクトグラム図鑑 ${url}\n${hashtag}`;
+  const text=currentItem?`${currentItem.dialect}（${currentItem.english}）\n${currentItem.meaning}\n${url}\n${hashtag}`:`鹿児島弁ピクトグラム\n${url}\n${hashtag}`;
   // On browsers that support sharing files, pass the actual pictogram image
   // to the operating-system share sheet. The user can then choose X.
   if(currentItem&&navigator.share&&navigator.canShare){
