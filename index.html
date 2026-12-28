@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#173da5">
 <meta name="description" content="鹿児島弁をピクトグラムで楽しむデジタル図鑑。意味を調べ、ピクトグラムを見て、画像を利用できます。">
 <title>鹿児島弁ピクトグラム</title>
-<link rel="stylesheet" href="styles.css?v=0.16.0">
+<link rel="stylesheet" href="styles.css?v=0.16.1">
 </head>
 <body>
 <header class="site-header">
@@ -17,7 +17,7 @@
   <nav id="mainNav"><a href="#collection">図鑑</a><a href="#quiz">クイズ</a><a href="#about">プロジェクト</a><a href="#downloads">ダウンロード</a><a href="usage-policy.html">利用ガイドライン</a></nav>
   <div class="header-counter" id="headerCounter" aria-label="サイト全体の累計訪問数">
     <span class="header-counter-label">TOTAL VISITS</span>
-    <span class="header-counter-loading">---</span>
+    <span class="header-counter-value" id="headerCounterValue" aria-live="polite">---</span>
   </div>
 </header>
 <main>
@@ -105,7 +105,7 @@
   </div>
 </section>
 </main>
-<footer><div class="footer-brand">鹿児島弁ピクトグラム</div><p>鹿児島弁を、見て、読んで、楽しむ。</p><p>© 宮元一賢（Miyamol）</p><a href="usage-policy.html">利用ガイドライン</a> · <a href="https://x.com/38mo1" target="_blank" rel="noopener">お問い合わせ（X @38mo1）</a><p class="app-version">Version 0.16.0</p></footer>
+<footer><div class="footer-brand">鹿児島弁ピクトグラム</div><p>鹿児島弁を、見て、読んで、楽しむ。</p><p>© 宮元一賢（Miyamol）</p><a href="usage-policy.html">利用ガイドライン</a> · <a href="https://x.com/38mo1" target="_blank" rel="noopener">お問い合わせ（X @38mo1）</a><p class="app-version">Version 0.16.1</p></footer>
 
 <div class="modal hidden" id="detailModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
   <div class="modal-backdrop" id="modalBackdrop"></div>
@@ -135,23 +135,29 @@
 <script data-goatcounter="https://kagoshima-pictograms.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
 <script>
 (function () {
-  var attempts = 0;
-  var timer = setInterval(function () {
-    if (window.goatcounter && typeof window.goatcounter.visit_count === "function") {
-      clearInterval(timer);
-      var loading = document.querySelector("#headerCounter .header-counter-loading");
-      if (loading) loading.remove();
-      window.goatcounter.visit_count({
-        append: "#headerCounter",
-        path: "TOTAL",
-        no_branding: true,
-        attr: { "class": "goatcounter-count" }
-      });
-    } else if (++attempts >= 50) {
-      clearInterval(timer);
-    }
-  }, 100);
+  var output = document.getElementById("headerCounterValue");
+  if (!output) return;
+
+  // GoatCounterの公開JSONカウンターからサイト全体の累計訪問数を取得
+  var counterUrl = "https://kagoshima-pictograms.goatcounter.com/counter/TOTAL.json";
+  fetch(counterUrl, { method: "GET", mode: "cors", cache: "no-store" })
+    .then(function (response) {
+      if (!response.ok) throw new Error("Counter request failed: " + response.status);
+      return response.json();
+    })
+    .then(function (data) {
+      if (!data || typeof data.count !== "string" || !data.count.trim()) {
+        throw new Error("Counter response has no count");
+      }
+      output.textContent = data.count;
+      output.setAttribute("aria-label", "累計訪問数 " + data.count);
+    })
+    .catch(function () {
+      // 取得失敗時はプレースホルダーを残し、レイアウトは崩さない
+      output.textContent = "—";
+      output.setAttribute("aria-label", "累計訪問数を取得できません");
+    });
 })();
 </script>
-<script type="module" src="app.js?v=0.16.0"></script>
+<script type="module" src="app.js?v=0.16.1"></script>
 </body></html>
