@@ -11,18 +11,20 @@ function openDetail(id,updateHash=true){const x=items.find(v=>v.id===id);if(!x)r
 function closeDetail(){modal.classList.add("hidden");document.body.style.overflow="";if(location.hash.startsWith("#pictogram-"))history.replaceState(null,"",location.pathname+location.search);}
 function pickHeroSymbol(){const ids=[25,21,22];const id=ids[Math.floor(Math.random()*ids.length)];const names={25:"よんごひんご",21:"なんかかる",22:"からう"};const el=$("heroSymbol");if(el){el.src=`assets/hero-symbol-${id}.png`;el.alt=names[id];}}
 function pickRandom(){let pool=items.filter(x=>x.id!==lastPick);const x=pool[Math.floor(Math.random()*pool.length)];lastPick=x.id;$("pickImage").src=x.image;$("pickImage").alt=x.dialect;$("pickNo").textContent=`NO. ${String(x.id).padStart(2,"0")}`;$("pickDialect").textContent=x.dialect;$("pickEnglish").textContent=x.english;$("pickMeaning").textContent=x.meaning;$("pickDetail").onclick=()=>openDetail(x.id);}
-async function copyText(text){try{await navigator.clipboard.writeText(text);alert("コピーしました");}catch(e){prompt("URLをコピーしてください",text);}}
-async function shareCurrent(){
-  const url=currentItem?itemUrl(currentItem):location.href.split("#")[0];
-  const title=currentItem?`${currentItem.dialect}｜鹿児島弁ピクトグラム`:"鹿児島弁ピクトグラム";
+async function copyText(text){try{await navigator.clipboard.writeText(text);alert("URLをコピーしました");}catch(e){prompt("URLをコピーしてください",text);}}
+function buildShareText(item=currentItem){
+  const url=item?itemUrl(item):location.href.split("#")[0];
   const hashtag="#鹿児島弁ピクトグラム";
-  const text=currentItem?`${currentItem.dialect}（${currentItem.english}）\n${currentItem.meaning}\n${url}\n${hashtag}`:`鹿児島弁ピクトグラム\n${url}\n${hashtag}`;
-  if(navigator.share){try{await navigator.share({title,text});}catch(e){}}else copyText(text);
+  return item?`${item.dialect}（${item.english}）\n${item.meaning}\n${url}\n${hashtag}`:`鹿児島弁ピクトグラム\n${url}\n${hashtag}`;
+}
+async function shareCurrent(){
+  const title=currentItem?`${currentItem.dialect}（${currentItem.english}）`:"鹿児島弁ピクトグラム";
+  const text=buildShareText();
+  if(navigator.share){try{await navigator.share({title,text});}catch(e){}}
+  else copyText(text);
 }
 async function shareX(){
-  const url=currentItem?itemUrl(currentItem):location.href.split("#")[0];
-  const hashtag="#鹿児島弁ピクトグラム";
-  const text=currentItem?`${currentItem.dialect}（${currentItem.english}）\n${currentItem.meaning}\n${url}\n${hashtag}`:`鹿児島弁ピクトグラム\n${url}\n${hashtag}`;
+  const text=buildShareText();
   // On browsers that support sharing files, pass the actual pictogram image
   // to the operating-system share sheet. The user can then choose X.
   if(currentItem&&navigator.share&&navigator.canShare){
@@ -59,12 +61,16 @@ $("menuToggle").addEventListener("click",()=>{const nav=$("mainNav");const opene
 
 function openQuizPanel(){
   if(!modal.classList.contains("hidden"))closeDetail();
+  $("quiz").classList.remove("hidden");
   $("quizPanel").classList.remove("hidden");
   $("quizEntry").classList.add("hidden");
   requestAnimationFrame(()=>$("quiz").scrollIntoView({behavior:"smooth",block:"start"}));
 }
 $("quizOpen").addEventListener("click",openQuizPanel);
-document.querySelectorAll("#mainNav a").forEach(a=>a.addEventListener("click",()=>{ $("mainNav").classList.remove("open");$("menuToggle").setAttribute("aria-expanded","false"); if(a.getAttribute("href")==="#quiz")openQuizPanel(); }));
+$("openQuizChoice").addEventListener("click",e=>{e.preventDefault();openQuizPanel();});
+$("openFortuneChoice").addEventListener("click",e=>{e.preventDefault();$("fortune").classList.remove("hidden");$("drawFortune").click();});
+
+document.querySelectorAll("#mainNav a").forEach(a=>a.addEventListener("click",()=>{ $("mainNav").classList.remove("open");$("menuToggle").setAttribute("aria-expanded","false"); if(a.getAttribute("href")==="#quiz")openQuizPanel(); if(a.getAttribute("href")==="#fortune"){$("fortune").classList.remove("hidden");if($("fortuneResult").classList.contains("hidden"))$("drawFortune").click();} }));
 $("pickShuffle").addEventListener("click",pickRandom);$("shareNative").addEventListener("click",shareCurrent);$("shareX").addEventListener("click",shareX);$("copyUrl").addEventListener("click",()=>copyText(currentItem?itemUrl(currentItem):location.href));$("shareTop").addEventListener("click",()=>{currentItem=null;shareCurrent();});$("copyTop").addEventListener("click",()=>copyText(location.href.split("#")[0]));
 
 
@@ -80,3 +86,6 @@ window.addEventListener("hashchange",()=>{
 });
 if(location.hash==="#quiz")openQuizPanel();
 fetch(DATA_URL).then(r=>{if(!r.ok)throw Error("ピクトグラムデータを読み込めません");return r.json();}).then(data=>{items=data;allItemsRandomized=[...items];for(let i=allItemsRandomized.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[allItemsRandomized[i],allItemsRandomized[j]]=[allItemsRandomized[j],allItemsRandomized[i]];}buildFilters();render();pickHeroSymbol();pickRandom();const m=location.hash.match(/^#pictogram-(\d+)$/);if(m)openDetail(+m[1],false);}).catch(err=>{grid.innerHTML=`<p class="empty">${esc(err.message)}。ローカルサーバー経由で開いてください。</p>`;});
+
+import { initFortune } from "./js/fortune.js";
+initFortune();

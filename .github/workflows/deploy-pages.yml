@@ -1,0 +1,59 @@
+name: Deploy production and preview to GitHub Pages
+
+on:
+  push:
+    branches:
+      - main
+      - develop-v0.17.3
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout production branch
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: production
+
+      - name: Checkout preview branch
+        uses: actions/checkout@v4
+        with:
+          ref: develop-v0.17.3
+          path: preview-source
+
+      - name: Prepare combined site
+        run: |
+          mkdir -p public
+          cp -a production/. public/
+          rm -rf public/.git public/.github public/preview
+          mkdir -p public/preview
+          rsync -a --delete \
+            --exclude='.git' \
+            --exclude='.github' \
+            preview-source/ public/preview/
+
+      - name: Configure Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
