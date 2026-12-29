@@ -267,3 +267,23 @@ footer{background:#142d75;color:#dce5ff;text-align:center;padding:30px 20px;font
 .quiz-mode-grid{align-items:stretch}
 .quiz-mode{height:100%}
 .quiz-mode-max:hover{border-color:#c99b42;background:#fffaf0}
+
+/* v0.17.0 Kagoshima fortune */
+.fortune-section{scroll-margin-top:90px}.fortune-intro{color:var(--muted);font-size:13px}.fortune-entry{text-align:center;padding:24px;background:#f6f8ff;border:1px solid var(--line);border-radius:16px}.fortune-entry button,.fortune-buttons button{font-size:14px;padding:13px 24px;cursor:pointer}.fortune-result{max-width:650px;margin:22px auto}.fortune-paper{background:#fffaf0;border:1px solid #e8d6b8;border-radius:18px;padding:clamp(20px,5vw,36px);text-align:center;box-shadow:0 12px 32px #5b432012;color:#49382b}.fortune-kicker{font-size:9px;letter-spacing:2px;color:#9a6b37;font-weight:800}.fortune-label{font-size:12px;color:#8c6b4e}.fortune-paper h3{font-size:38px;color:#b34a2c;margin:0 0 10px}.fortune-paper>img{width:min(100%,300px);height:220px;object-fit:contain;background:#f5e9d4;border-radius:12px}.fortune-paper h4{font-size:30px;color:#743d26;margin:10px 0 0}.fortune-paper>p{margin:5px 0}.fortune-message,.fortune-lucky{margin-top:20px;text-align:left;border-top:1px solid #e8d6b8;padding-top:15px}.fortune-message strong,.fortune-lucky strong{display:block;color:#9a6b37;font-size:12px}.fortune-message p{margin:5px 0}.fortune-lucky p{margin:12px 0}.fortune-lucky span{display:block;margin-top:3px}.fortune-buttons{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:14px}@media(max-width:650px){.fortune-paper>img{height:190px}.fortune-paper h3{font-size:34px}.fortune-paper h4{font-size:27px}}
+
+/* v0.17.1: ホーム画面追加案内はハンバーガーメニュー内のみ */
+.menu-only-home{display:none!important}
+@media(max-width:900px){#mainNav.open .menu-only-home{display:block!important}}
+
+
+/* Home feature shortcuts: quiz and fortune side by side on desktop. */
+.feature-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:34px;margin-bottom:34px}
+.feature-choice{display:flex;align-items:center;gap:18px;min-height:112px;padding:22px 26px;border:1px solid var(--line);border-radius:18px;background:#fff;box-shadow:0 8px 24px #1c37600a;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+.feature-choice:hover{transform:translateY(-3px);box-shadow:0 14px 30px #1c376018;border-color:#9aafe8}
+.feature-choice-icon{width:54px;height:54px;flex:0 0 54px;display:grid;place-items:center;border-radius:15px;background:#edf2ff;color:var(--blue);font-size:27px;font-weight:800}
+.feature-choice-fortune .feature-choice-icon{background:#fff1e8;color:#b34a2c}
+.feature-choice-copy{display:flex;flex:1;flex-direction:column;gap:6px;min-width:0}
+.feature-choice-copy strong{font-size:18px;color:var(--ink)}
+.feature-choice-copy small{font-size:12px;color:var(--muted)}
+.feature-choice-arrow{font-size:24px;color:var(--blue);font-weight:700}
+@media(max-width:650px){.feature-choices{grid-template-columns:1fr;gap:12px;margin-top:24px;margin-bottom:24px}.feature-choice{min-height:88px;padding:16px 18px;gap:14px}.feature-choice-icon{width:46px;height:46px;flex-basis:46px;font-size:23px}.feature-choice-copy strong{font-size:16px}}

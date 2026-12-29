@@ -11,7 +11,7 @@
 <link rel="manifest" href="site.webmanifest">
 <meta name="description" content="鹿児島弁をピクトグラムで楽しむデジタル図鑑。意味を調べ、ピクトグラムを見て、画像を利用できます。">
 <title>鹿児島弁ピクトグラム</title>
-<link rel="stylesheet" href="styles.css?v=0.16.4">
+<link rel="stylesheet" href="styles.css?v=0.17.2">
 </head>
 <body>
 <header class="site-header">
@@ -19,7 +19,7 @@
     <span class="brand-mark"><img src="assets/hero-symbol-25.png" alt=""></span><span><strong>鹿児島弁ピクトグラム</strong><small>KAGOSHIMA DIALECT PICTOGRAMS</small></span>
   </a>
   <button class="menu-toggle" id="menuToggle" aria-label="メニューを開く" aria-expanded="false">☰</button>
-  <nav id="mainNav"><a href="#collection">図鑑</a><a href="#quiz">クイズ</a><a href="#about">プロジェクト</a><a href="#downloads">ダウンロード</a><a href="usage-policy.html">利用ガイドライン</a><a href="home-screen-guide.html">ホーム画面に追加</a></nav>
+  <nav id="mainNav"><a href="#fortune">おみくじ</a><a href="#collection">図鑑</a><a href="#quiz">クイズ</a><a href="#about">プロジェクト</a><a href="#downloads">ダウンロード</a><a href="usage-policy.html">利用ガイドライン</a><a class="menu-only-home" href="home-screen-guide.html">ホーム画面に追加</a></nav>
   <div class="header-counter" id="headerCounter" aria-label="サイト全体の累計訪問数">
     <span class="header-counter-label">TOTAL VISITS</span>
     <span class="header-counter-value" id="headerCounterValue" aria-live="polite">---</span>
@@ -32,9 +32,32 @@
     <h1>鹿児島弁を、<br>見て楽しむ。</h1>
     <p>鹿児島のことばを、シンプルな図形で表現。<br>見て、知って、使って楽しむピクトグラム図鑑です。</p>
     <a class="primary-link" href="#collection">ピクトグラムを見る <span>→</span></a>
-    <a class="home-guide-link" href="home-screen-guide.html">iPhoneのホーム画面に追加する方法 <span>→</span></a>
+    
   </div>
   <div class="hero-art"><div class="hero-circle"><img id="heroSymbol" src="assets/hero-symbol-25.png" alt="よんごひんご"></div><div class="hero-tag">80<br><small>PICTOGRAMS</small></div></div>
+</section>
+
+<section class="feature-choices section" aria-label="お楽しみコンテンツ">
+  <a class="feature-choice feature-choice-quiz" id="openQuizChoice" href="#quiz">
+    <span class="feature-choice-icon" aria-hidden="true">？</span>
+    <span class="feature-choice-copy"><strong>鹿児島弁クイズ</strong><small>4つのコースで鹿児島弁に挑戦！</small></span>
+    <span class="feature-choice-arrow" aria-hidden="true">→</span>
+  </a>
+  <a class="feature-choice feature-choice-fortune" id="openFortuneChoice" href="#fortune">
+    <span class="feature-choice-icon" aria-hidden="true">お</span>
+    <span class="feature-choice-copy"><strong>鹿児島弁おみくじ</strong><small>80のことばから今日の運試し。</small></span>
+    <span class="feature-choice-arrow" aria-hidden="true">→</span>
+  </a>
+</section>
+
+<section class="fortune-section section hidden" id="fortune">
+ <div class="section-heading"><div><p class="eyebrow">KAGOSHIMA DIALECT FORTUNE</p><h2>鹿児島弁おみくじ</h2></div><span class="count">80のことばから運試し</span></div>
+ <p class="fortune-intro">今日のあなたに届く鹿児島のことばは？ 気軽に引いてみよう。</p>
+ <div class="fortune-entry" id="fortuneEntry"><button class="button-primary" id="drawFortune">おみくじを引く →</button></div>
+ <article class="fortune-result hidden" id="fortuneResult" aria-live="polite">
+  <div class="fortune-paper"><p class="fortune-kicker">KAGOSHIMA DIALECT FORTUNE</p><p class="fortune-label">今日の運勢</p><h3 id="fortuneRank"></h3><img id="fortuneImage" alt=""><h4 id="fortuneDialect"></h4><p id="fortuneMeaning"></p><div class="fortune-message"><strong>今日のひとこと</strong><p id="fortuneMessage"></p></div><div class="fortune-lucky"><p><strong>✦ ラッキーアクション</strong><span id="fortuneAction"></span></p><p><strong>✦ ラッキーアイテム</strong><span id="fortuneItem"></span></p></div></div>
+  <div class="fortune-buttons"><button class="button-primary" id="redrawFortune">もう一度引く</button><button class="button-secondary" id="shareFortune">結果をシェアする</button></div>
+ </article>
 </section>
 
 <section class="daily-pick section" id="dailyPick">
@@ -42,7 +65,7 @@
   <div class="pick-card" id="pickCard"><div class="pick-art"><img id="pickImage" alt=""></div><div class="pick-copy"><span class="pick-no" id="pickNo"></span><h3 id="pickDialect"></h3><p class="pick-english" id="pickEnglish"></p><p id="pickMeaning"></p><div class="pick-actions"><button class="button-primary" id="pickDetail">詳しく見る</button><button class="button-secondary" id="pickShuffle">↻ 別のピクトグラムを見る</button></div></div></div>
 </section>
 
-<section class="section quiz-section" id="quiz">
+<section class="section quiz-section hidden" id="quiz">
   <div class="section-heading"><div><p class="eyebrow">KAGOSHIMA DIALECT QUIZ</p><h2>鹿児島弁クイズ</h2></div><span class="count">全80問からランダム出題</span></div>
   <div class="quiz-entry" id="quizEntry">
     <p>鹿児島弁、何問わかる？ 4つのコースに挑戦してみよう。</p>
@@ -112,7 +135,7 @@
   </div>
 </section>
 </main>
-<footer><div class="footer-brand">鹿児島弁ピクトグラム</div><p>鹿児島弁を、見て、読んで、楽しむ。</p><p>© 宮元一賢（Miyamol）</p><a href="usage-policy.html">利用ガイドライン</a> · <a href="home-screen-guide.html">ホーム画面に追加</a> · <a href="https://x.com/38mo1" target="_blank" rel="noopener">お問い合わせ（X @38mo1）</a><p class="app-version">Version 0.16.4</p></footer>
+<footer><div class="footer-brand">鹿児島弁ピクトグラム</div><p>鹿児島弁を、見て、読んで、楽しむ。</p><p>© 宮元一賢（Miyamol）</p><a href="usage-policy.html">利用ガイドライン</a> · <a href="https://x.com/38mo1" target="_blank" rel="noopener">お問い合わせ（X @38mo1）</a><p class="app-version">Version 0.17.0</p></footer>
 
 <div class="modal hidden" id="detailModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
   <div class="modal-backdrop" id="modalBackdrop"></div>
@@ -166,5 +189,5 @@
     });
 })();
 </script>
-<script type="module" src="app.js?v=0.16.4"></script>
+<script type="module" src="app.js?v=0.17.0"></script>
 </body></html>
