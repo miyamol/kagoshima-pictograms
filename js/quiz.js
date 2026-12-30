@@ -95,14 +95,22 @@ function makeQuizQuestions(mode){
 }
 function makeTimeAttackQuestions(){
   const modes=["english","pictogram","pictogramMeaning","pictogramDialect"];
+  // Prepare a shuffled pool for each style. Select the style separately for
+  // every question so the ten-question set is a genuinely mixed random draw.
+  const pools=Object.fromEntries(modes.map(mode=>[mode,makeQuizQuestions(mode)]));
+  const usedIds=new Set();
   const mixed=[];
-  // Mix the four existing question styles independently, then shuffle the ten questions.
   while(mixed.length<QUIZ_LENGTH){
-    const mode=modes[Math.floor(Math.random()*modes.length)];
-    const batch=makeQuizQuestions(mode);
-    if(batch.length) mixed.push(...batch.slice(0,Math.min(batch.length,QUIZ_LENGTH-mixed.length)).map(q=>({...q,mode})));
+    let available=modes.filter(mode=>pools[mode].some(q=>!usedIds.has(q.answer.id)));
+    if(!available.length) break;
+    const mode=available[Math.floor(Math.random()*available.length)];
+    const candidates=pools[mode].filter(q=>!usedIds.has(q.answer.id));
+    const index=Math.floor(Math.random()*candidates.length);
+    const q=candidates[index];
+    usedIds.add(q.answer.id);
+    mixed.push({...q,mode});
   }
-  return shuffle(mixed).slice(0,QUIZ_LENGTH);
+  return mixed;
 }
 function startQuiz(mode){
   // Close any open pictogram detail dialog before entering quiz mode.
