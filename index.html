@@ -11,7 +11,7 @@
 <link rel="manifest" href="site.webmanifest">
 <meta name="description" content="鹿児島弁をピクトグラムで楽しむデジタル図鑑。意味を調べ、ピクトグラムを見て、画像を利用できます。">
 <title>鹿児島弁ピクトグラム</title>
-<link rel="stylesheet" href="styles.css?v=0.17.4">
+<link rel="stylesheet" href="styles.css?v=0.17.5">
 </head>
 <body>
 <header class="site-header">
@@ -40,7 +40,7 @@
 <section class="feature-choices section" aria-label="お楽しみコンテンツ">
   <a class="feature-choice feature-choice-quiz" id="openQuizChoice" href="#quiz">
     <span class="feature-choice-icon" aria-hidden="true">？</span>
-    <span class="feature-choice-copy"><strong>鹿児島弁クイズ</strong><small>4つのコースで鹿児島弁に挑戦！</small></span>
+    <span class="feature-choice-copy"><strong>鹿児島弁クイズ</strong><small>5つのコースで鹿児島弁に挑戦！</small></span>
     <span class="feature-choice-arrow" aria-hidden="true">→</span>
   </a>
   <a class="feature-choice feature-choice-fortune" id="openFortuneChoice" href="#fortune">
@@ -68,11 +68,11 @@
 <section class="section quiz-section hidden" id="quiz">
   <div class="section-heading"><div><p class="eyebrow">KAGOSHIMA DIALECT QUIZ</p><h2>鹿児島弁クイズ</h2></div><span class="count">全80問からランダム出題</span></div>
   <div class="quiz-entry" id="quizEntry">
-    <p>鹿児島弁、何問わかる？ 4つのコースに挑戦してみよう。</p>
+    <p>鹿児島弁、何問わかる？ 5つのコースに挑戦してみよう。</p>
     <button class="button-primary" id="quizOpen" type="button">クイズに挑戦する →</button>
   </div>
   <div class="quiz-panel hidden" id="quizPanel">
-  <p class="section-intro">英語風表記・意味・ピクトグラムから、鹿児島弁のことばを楽しく学ぼう。4つのクイズコースとタイムアタックに挑戦！</p>
+  <p class="section-intro">英語風表記・意味・ピクトグラムから、鹿児島弁のことばを楽しく学ぼう。5つのコースに挑戦！</p>
   <div class="quiz-start" id="quizStart">
     <div class="quiz-mode-grid">
       <button class="quiz-mode" data-mode="english"><span class="quiz-mode-icon">ABC</span><strong>英語表記クイズ <span class="quiz-difficulty">☆</span></strong><small>英語風表記から、鹿児島弁を当てよう。</small></button>
@@ -81,7 +81,7 @@
       <button class="quiz-mode" data-mode="pictogramDialect"><span class="quiz-mode-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H7l-4 2v-6.5A7.5 7.5 0 1 1 20 11.5Z"/><path d="M8 11h.01M12 11h.01M16 11h.01"/></svg></span><strong>ピクトー鹿児島弁クイズ <span class="quiz-difficulty">☆☆☆☆</span></strong><small>文字なしのピクトグラムを見て、鹿児島弁を当てよう。</small></button>
       <button class="quiz-mode quiz-mode-max" data-mode="timeAttack"><span class="quiz-mode-icon" aria-hidden="true">⏱</span><strong>10問タイムアタック <span class="quiz-difficulty">MAX</span></strong><small>4種類の問題がランダムに出題。10問の最速クリアを目指そう！</small></button>
     </div>
-    <p class="quiz-start-note">各コース10問・4択。正解すると、鹿児島弁・意味・英語風表記の解説が表示されます。タイムアタックは4種類の問題がランダムに出題されます。</p>
+    <p class="quiz-start-note">通常コースは各10問・4択。タイムアタックは4種類の問題形式が1問ごとにランダムに出題され、回答するとすぐ次の問題へ進みます。</p>
     <div class="quiz-share-start"><p>あなたは何問正解できる？ 友だちや家族にも挑戦してもらおう。</p><div class="quiz-share-actions"><button class="button-secondary" id="quizShareTop">クイズに誘う・共有する</button><button class="button-secondary" id="quizShareTopX">Xでシェア</button></div></div>
   </div>
   <div class="quiz-play hidden" id="quizPlay" aria-live="polite">

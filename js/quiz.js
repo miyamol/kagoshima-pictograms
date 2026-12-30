@@ -82,14 +82,17 @@ function makeQuizQuestions(mode){
 }
 function makeTimeAttackQuestions(){
   const modes=["english","pictogram","pictogramMeaning","pictogramDialect"];
+  // Prepare a separate shuffled pool for each style. Choose a style anew for
+  // every question, rather than choosing one style for an entire batch.
+  const pools=Object.fromEntries(modes.map(mode=>[mode,makeQuizQuestions(mode)]));
   const mixed=[];
-  // Mix the four existing question styles independently, then shuffle the ten questions.
   while(mixed.length<QUIZ_LENGTH){
-    const mode=modes[Math.floor(Math.random()*modes.length)];
-    const batch=makeQuizQuestions(mode);
-    if(batch.length) mixed.push(...batch.slice(0,Math.min(batch.length,QUIZ_LENGTH-mixed.length)).map(q=>({...q,mode})));
+    const available=modes.filter(mode=>pools[mode].length);
+    if(!available.length)break;
+    const mode=available[Math.floor(Math.random()*available.length)];
+    mixed.push({...pools[mode].pop(),mode});
   }
-  return shuffle(mixed).slice(0,QUIZ_LENGTH);
+  return mixed;
 }
 function startQuiz(mode){
   // Close any open pictogram detail dialog before entering quiz mode.
@@ -135,7 +138,14 @@ function renderQuizQuestion(){
 }
 function modeNeedsImagePrompt(mode){return mode==="pictogramMeaning"||mode==="pictogramDialect";}
 function answerQuiz(id){
-  if(quizLocked)return;quizLocked=true;const q=quizQuestions[quizIndex],mode=q.mode||quizMode,correct=id===q.answer.id;if(correct)quizScore++;else if(quizMode==="timeAttack")quizWrong++;if(quizMode==="timeAttack"&&quizIndex===quizQuestions.length-1)quizElapsed=(performance.now()-quizStartedAt)/1000;
+  if(quizLocked)return;quizLocked=true;const q=quizQuestions[quizIndex],mode=q.mode||quizMode,correct=id===q.answer.id;if(correct)quizScore++;else if(quizMode==="timeAttack")quizWrong++;
+  if(quizMode==="timeAttack"){
+    // Time attack is a rapid-fire mode: no feedback screen or extra click.
+    // Stop the clock on the tenth answer, then show the result immediately.
+    if(quizIndex===quizQuestions.length-1){quizElapsed=(performance.now()-quizStartedAt)/1000;finishQuiz();}
+    else{quizIndex++;renderQuizQuestion();}
+    return;
+  }
   $("quizChoices").querySelectorAll("button").forEach(b=>{const chosen=+b.dataset.id;if(chosen===q.answer.id)b.classList.add("is-correct");else if(chosen===id)b.classList.add("is-wrong");b.disabled=true;});
   $("quizFeedbackTitle").textContent=correct?"正解！":"おしい！";
   const a=q.answer;
