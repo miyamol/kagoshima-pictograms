@@ -14,7 +14,13 @@ export function initQuiz({ getItems, modal, closeDetail }) {
 const QUIZ_URL=()=>location.href.split("#")[0]+"#quiz";
 const quizModeNames={english:"英語表記クイズ",pictogram:"ピクトグラムクイズ",pictogramMeaning:"ピクトー意味クイズ",pictogramDialect:"ピクトー鹿児島弁クイズ",timeAttack:"10問タイムアタック"};
 function quizInviteText(){return `鹿児島弁ピクトグラムクイズに挑戦しよう！\nあなたは10問中何問正解できる？\n${QUIZ_URL()}\n#鹿児島弁ピクトグラム #鹿児島弁クイズ`;}
-function quizResultText(){const total=quizQuestions.length,rate=Math.round(quizScore/total*100);return `【鹿児島弁クイズ結果】\n${quizModeNames[quizMode]}：${quizScore} / ${total}問正解（正答率${rate}%）\nあなたも挑戦してみませんか？\n${QUIZ_URL()}\n#鹿児島弁ピクトグラム #鹿児島弁クイズ`;}
+function quizResultText(){
+  const total=quizQuestions.length,rate=Math.round(quizScore/total*100);
+  const timeAttackDetails=quizMode==="timeAttack"&&quizTimeAttackResultData
+    ?`\n称号：${quizTimeAttackResultData.rank}級\n所要時間：${quizTimeAttackResultData.elapsed.toFixed(2)}秒\n評価タイム：${quizTimeAttackResultData.adjusted.toFixed(2)}秒（不正解${quizTimeAttackResultData.wrong}問のペナルティ込み）`
+    :"";
+  return `【鹿児島弁クイズ結果】\n${quizModeNames[quizMode]}：${quizScore} / ${total}問正解（正答率${rate}%）${timeAttackDetails}\nあなたも挑戦してみませんか？\n${QUIZ_URL()}\n#鹿児島弁ピクトグラム #鹿児島弁クイズ`;
+}
 async function shareQuiz(kind){const isResult=kind==="result",title=isResult?"鹿児島弁クイズに挑戦！":"鹿児島弁ピクトグラムクイズ";const text=isResult?quizResultText():quizInviteText();const url=QUIZ_URL();if(navigator.share){try{await navigator.share({title,text,url});return;}catch(e){if(e&&e.name==="AbortError")return;}}try{await navigator.clipboard.writeText(text);alert("共有用の文章をコピーしました");}catch(e){prompt("共有用の文章をコピーしてください",text);}}
 function shareQuizX(kind){const text=kind==="result"?quizResultText():quizInviteText();window.open("https://twitter.com/intent/tweet?text="+encodeURIComponent(text),"_blank","noopener");}
 
@@ -33,8 +39,15 @@ function makeQuizResultBlob(){
   const total=quizQuestions.length,rate=Math.round(quizScore/total*100);
   ctx.fillStyle="#ffffff";ctx.font="800 112px system-ui, sans-serif";ctx.fillText(`${quizScore} / ${total}`,80,420);
   ctx.fillStyle="#f6a23a";ctx.font="700 42px system-ui, sans-serif";ctx.fillText(`正答率 ${rate}%`,650,415);
-  ctx.fillStyle="#dce5ff";ctx.font="500 24px system-ui, sans-serif";ctx.fillText(rate===100?"全問正解！鹿児島弁マスター！": "あなたも鹿児島弁クイズに挑戦！",80,500);
-  ctx.fillStyle="#ffffff";ctx.font="600 20px system-ui, sans-serif";ctx.fillText("miyamol  |  鹿児島弁を、見て、読んで、楽しむ。",80,570);
+  if(quizMode==="timeAttack"&&quizTimeAttackResultData){
+    const r=quizTimeAttackResultData;
+    ctx.fillStyle="#f6a23a";ctx.font="800 42px system-ui, sans-serif";ctx.fillText(`${r.rank}級`,650,490);
+    ctx.fillStyle="#ffffff";ctx.font="600 27px system-ui, sans-serif";ctx.fillText(`所要時間 ${r.elapsed.toFixed(2)}秒`,80,500);
+    ctx.fillStyle="#dce5ff";ctx.font="500 23px system-ui, sans-serif";ctx.fillText(`評価タイム ${r.adjusted.toFixed(2)}秒（不正解 ${r.wrong}問）`,80,545);
+  }else{
+    ctx.fillStyle="#dce5ff";ctx.font="500 24px system-ui, sans-serif";ctx.fillText(rate===100?"全問正解！鹿児島弁マスター！": "あなたも鹿児島弁クイズに挑戦！",80,500);
+  }
+  ctx.fillStyle="#ffffff";ctx.font="600 20px system-ui, sans-serif";ctx.fillText("miyamol  |  鹿児島弁を、見て、読んで、楽しむ。",80,590);
   ctx.textAlign="right";ctx.fillStyle="#dce5ff";ctx.font="500 18px system-ui, sans-serif";ctx.fillText("#鹿児島弁ピクトグラム",1120,605);
   return new Promise(resolve=>canvas.toBlob(resolve,"image/png"));
 }
@@ -55,7 +68,7 @@ async function shareQuizResultImage(){
 }
 
 let quizMode="english",quizQuestions=[],quizIndex=0,quizScore=0,quizLocked=false;
-let quizStartedAt=0,quizElapsed=0,quizWrong=0,quizCurrentMode="english";
+let quizStartedAt=0,quizElapsed=0,quizWrong=0,quizCurrentMode="english",quizTimeAttackResultData=null;
 const QUIZ_LENGTH=10;
 function shuffle(list){const a=[...list];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function answerKey(mode){
@@ -82,23 +95,20 @@ function makeQuizQuestions(mode){
 }
 function makeTimeAttackQuestions(){
   const modes=["english","pictogram","pictogramMeaning","pictogramDialect"];
-  // Prepare a separate shuffled pool for each style. Choose a style anew for
-  // every question, rather than choosing one style for an entire batch.
-  const pools=Object.fromEntries(modes.map(mode=>[mode,makeQuizQuestions(mode)]));
   const mixed=[];
+  // Mix the four existing question styles independently, then shuffle the ten questions.
   while(mixed.length<QUIZ_LENGTH){
-    const available=modes.filter(mode=>pools[mode].length);
-    if(!available.length)break;
-    const mode=available[Math.floor(Math.random()*available.length)];
-    mixed.push({...pools[mode].pop(),mode});
+    const mode=modes[Math.floor(Math.random()*modes.length)];
+    const batch=makeQuizQuestions(mode);
+    if(batch.length) mixed.push(...batch.slice(0,Math.min(batch.length,QUIZ_LENGTH-mixed.length)).map(q=>({...q,mode})));
   }
-  return mixed;
+  return shuffle(mixed).slice(0,QUIZ_LENGTH);
 }
 function startQuiz(mode){
   // Close any open pictogram detail dialog before entering quiz mode.
   // This prevents the detail image/content from overlapping the quiz screen.
   if(!modal.classList.contains("hidden"))closeDetail();
-  quizMode=mode;quizQuestions=mode==="timeAttack"?makeTimeAttackQuestions():makeQuizQuestions(mode);quizIndex=0;quizScore=0;quizLocked=false;quizWrong=0;quizElapsed=0;quizStartedAt=mode==="timeAttack"?performance.now():0;
+  quizMode=mode;quizQuestions=mode==="timeAttack"?makeTimeAttackQuestions():makeQuizQuestions(mode);quizIndex=0;quizScore=0;quizLocked=false;quizWrong=0;quizElapsed=0;quizTimeAttackResultData=null;quizStartedAt=mode==="timeAttack"?performance.now():0;
   $("quizStart").classList.add("hidden");$("quizResult").classList.add("hidden");$("quizPlay").classList.remove("hidden");
   $("quizModeLabel").textContent=quizModeNames[mode]||"鹿児島弁クイズ";renderQuizQuestion();
   document.getElementById("quiz").scrollIntoView({behavior:"smooth",block:"start"});
@@ -138,15 +148,31 @@ function renderQuizQuestion(){
 }
 function modeNeedsImagePrompt(mode){return mode==="pictogramMeaning"||mode==="pictogramDialect";}
 function answerQuiz(id){
-  if(quizLocked)return;quizLocked=true;const q=quizQuestions[quizIndex],mode=q.mode||quizMode,correct=id===q.answer.id;if(correct)quizScore++;else if(quizMode==="timeAttack")quizWrong++;
+  if(quizLocked)return;
+  quizLocked=true;
+  const q=quizQuestions[quizIndex],mode=q.mode||quizMode,correct=id===q.answer.id;
+  if(correct)quizScore++;
+  else if(quizMode==="timeAttack")quizWrong++;
+
   if(quizMode==="timeAttack"){
-    // Time attack is a rapid-fire mode: no feedback screen or extra click.
-    // Stop the clock on the tenth answer, then show the result immediately.
-    if(quizIndex===quizQuestions.length-1){quizElapsed=(performance.now()-quizStartedAt)/1000;finishQuiz();}
-    else{quizIndex++;renderQuizQuestion();}
+    // Time attack: advance immediately after every answer, including the final one.
+    if(quizIndex===quizQuestions.length-1){
+      quizElapsed=(performance.now()-quizStartedAt)/1000;
+      finishQuiz();
+    }else{
+      quizIndex++;
+      renderQuizQuestion();
+    }
     return;
   }
-  $("quizChoices").querySelectorAll("button").forEach(b=>{const chosen=+b.dataset.id;if(chosen===q.answer.id)b.classList.add("is-correct");else if(chosen===id)b.classList.add("is-wrong");b.disabled=true;});
+
+  // Regular quiz modes retain their feedback and manual next-question button.
+  $("quizChoices").querySelectorAll("button").forEach(b=>{
+    const chosen=+b.dataset.id;
+    if(chosen===q.answer.id)b.classList.add("is-correct");
+    else if(chosen===id)b.classList.add("is-wrong");
+    b.disabled=true;
+  });
   $("quizFeedbackTitle").textContent=correct?"正解！":"おしい！";
   const a=q.answer;
   const explanation=mode==="english"?`${a.english} は「${a.dialect}」。意味は「${a.meaning}」です。`:mode==="pictogram"?`${a.dialect}（${a.english}）のピクトグラムです。意味：${a.meaning}`:mode==="pictogramMeaning"?`鹿児島弁：${a.dialect} ／ 英語風表記：${a.english}`:`${a.dialect}（${a.english}） ／ 意味：${a.meaning}`;
@@ -155,11 +181,13 @@ function answerQuiz(id){
   $("quizFeedback").classList.remove("hidden");
   $("quizProgressBar").style.width=`${((quizIndex+1)/quizQuestions.length)*100}%`;
 }
+
 function finishQuiz(){
   if(quizMode==="timeAttack"){
     if(!quizElapsed)quizElapsed=(performance.now()-quizStartedAt)/1000;
     const penalty=quizWrong,adjusted=quizElapsed+penalty;
     const rank=adjusted<=15?"わっぜ":adjusted<=20?"よかふうじゃが":adjusted<=30?"あくまき":adjusted<=45?"ラーフル":"へ";
+    quizTimeAttackResultData={elapsed:quizElapsed,wrong:quizWrong,adjusted,rank};
     const result=$("quizTimeAttackResult");
     result.classList.remove("hidden");
     $("quizTimeAttackTime").textContent=`実時間 ${quizElapsed.toFixed(2)}秒`;
@@ -175,7 +203,7 @@ function finishQuiz(){
   $("quizProgressBar").style.width="100%";
   $("quizShareResult").dataset.ready="true";
 }
-function returnQuizHome(){ $("quizTimeAttackResult").classList.add("hidden");$("quizPlay").classList.add("hidden");$("quizResult").classList.add("hidden");$("quizStart").classList.remove("hidden"); }
+function returnQuizHome(){ quizTimeAttackResultData=null;$("quizTimeAttackResult").classList.add("hidden");$("quizPlay").classList.add("hidden");$("quizResult").classList.add("hidden");$("quizStart").classList.remove("hidden"); }
 document.querySelectorAll(".quiz-mode").forEach(b=>b.addEventListener("click",()=>startQuiz(b.dataset.mode)));
 $("quizNext").addEventListener("click",()=>{if(!quizLocked)return;if(quizIndex===quizQuestions.length-1)finishQuiz();else{quizIndex++;renderQuizQuestion();}});
 $("quizExit").addEventListener("click",returnQuizHome);
