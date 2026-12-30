@@ -12,7 +12,7 @@ export function initQuiz({ getItems, modal, closeDetail }) {
 // Ver.0.16.4: four progressive quiz modes with unambiguous answer choices.
 // Ver.0.16.5: textless pictograms for meaning/dialect modes; clearer mode icons.
 const QUIZ_URL=()=>location.href.split("#")[0]+"#quiz";
-const quizModeNames={english:"英語表記クイズ",pictogram:"ピクトグラムクイズ",pictogramMeaning:"ピクトー意味クイズ",pictogramDialect:"ピクトー鹿児島弁クイズ"};
+const quizModeNames={english:"英語表記クイズ",pictogram:"ピクトグラムクイズ",pictogramMeaning:"ピクトー意味クイズ",pictogramDialect:"ピクトー鹿児島弁クイズ",timeAttack:"10問タイムアタック"};
 function quizInviteText(){return `鹿児島弁ピクトグラムクイズに挑戦しよう！\nあなたは10問中何問正解できる？\n${QUIZ_URL()}\n#鹿児島弁ピクトグラム #鹿児島弁クイズ`;}
 function quizResultText(){const total=quizQuestions.length,rate=Math.round(quizScore/total*100);return `【鹿児島弁クイズ結果】\n${quizModeNames[quizMode]}：${quizScore} / ${total}問正解（正答率${rate}%）\nあなたも挑戦してみませんか？\n${QUIZ_URL()}\n#鹿児島弁ピクトグラム #鹿児島弁クイズ`;}
 async function shareQuiz(kind){const isResult=kind==="result",title=isResult?"鹿児島弁クイズに挑戦！":"鹿児島弁ピクトグラムクイズ";const text=isResult?quizResultText():quizInviteText();const url=QUIZ_URL();if(navigator.share){try{await navigator.share({title,text,url});return;}catch(e){if(e&&e.name==="AbortError")return;}}try{await navigator.clipboard.writeText(text);alert("共有用の文章をコピーしました");}catch(e){prompt("共有用の文章をコピーしてください",text);}}
@@ -55,6 +55,7 @@ async function shareQuizResultImage(){
 }
 
 let quizMode="english",quizQuestions=[],quizIndex=0,quizScore=0,quizLocked=false;
+let quizStartedAt=0,quizElapsed=0,quizWrong=0,quizCurrentMode="english";
 const QUIZ_LENGTH=10;
 function shuffle(list){const a=[...list];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function answerKey(mode){
@@ -79,27 +80,40 @@ function makeQuizQuestions(mode){
     return {answer,choices:shuffle([answer,...distractors])};
   });
 }
+function makeTimeAttackQuestions(){
+  const modes=["english","pictogram","pictogramMeaning","pictogramDialect"];
+  const mixed=[];
+  // Mix the four existing question styles independently, then shuffle the ten questions.
+  while(mixed.length<QUIZ_LENGTH){
+    const mode=modes[Math.floor(Math.random()*modes.length)];
+    const batch=makeQuizQuestions(mode);
+    if(batch.length) mixed.push(...batch.slice(0,Math.min(batch.length,QUIZ_LENGTH-mixed.length)).map(q=>({...q,mode})));
+  }
+  return shuffle(mixed).slice(0,QUIZ_LENGTH);
+}
 function startQuiz(mode){
   // Close any open pictogram detail dialog before entering quiz mode.
   // This prevents the detail image/content from overlapping the quiz screen.
   if(!modal.classList.contains("hidden"))closeDetail();
-  quizMode=mode;quizQuestions=makeQuizQuestions(mode);quizIndex=0;quizScore=0;quizLocked=false;
+  quizMode=mode;quizQuestions=mode==="timeAttack"?makeTimeAttackQuestions():makeQuizQuestions(mode);quizIndex=0;quizScore=0;quizLocked=false;quizWrong=0;quizElapsed=0;quizStartedAt=mode==="timeAttack"?performance.now():0;
   $("quizStart").classList.add("hidden");$("quizResult").classList.add("hidden");$("quizPlay").classList.remove("hidden");
   $("quizModeLabel").textContent=quizModeNames[mode]||"鹿児島弁クイズ";renderQuizQuestion();
   document.getElementById("quiz").scrollIntoView({behavior:"smooth",block:"start"});
 }
 function renderQuizQuestion(){
   const q=quizQuestions[quizIndex],a=q.answer;
+  quizCurrentMode=q.mode||quizMode;
+  $("quizModeLabel").textContent=quizMode==="timeAttack"?`10問タイムアタック ／ ${quizModeNames[quizCurrentMode]}`:(quizModeNames[quizMode]||"鹿児島弁クイズ");
   quizLocked=false;$("quizFeedback").classList.add("hidden");$("quizProgressText").textContent=`${quizIndex+1} / ${quizQuestions.length}`;
   $("quizProgressBar").style.width=`${(quizIndex/quizQuestions.length)*100}%`;
   $("quizQuestionNumber").textContent=`QUESTION ${String(quizIndex+1).padStart(2,"0")}`;
   const promptImageWrap=$("quizPromptImageWrap"),promptImage=$("quizPromptImage");
-  const imagePrompt=modeNeedsImagePrompt(quizMode);
+  const imagePrompt=modeNeedsImagePrompt(quizCurrentMode);
   if(imagePrompt){
-    const promptText=quizMode==="pictogramMeaning"?"このピクトグラムが表している意味は？":"このピクトグラムに対応する鹿児島弁は？";
+    const promptText=quizCurrentMode==="pictogramMeaning"?"このピクトグラムが表している意味は？":"このピクトグラムに対応する鹿児島弁は？";
     $("quizQuestion").textContent=promptText;
     promptImage.removeAttribute("src");promptImageWrap.classList.remove("hidden");promptImage.src=`assets/quiz-textless/${String(a.id).padStart(2,"0")}.png`;promptImage.alt="文字情報のないピクトグラム";
-  }else if(quizMode==="english"){
+  }else if(quizCurrentMode==="english"){
     $("quizQuestion").textContent=`「${a.english}」に対応する鹿児島弁は？`;
     promptImageWrap.classList.add("hidden");promptImage.removeAttribute("src");
   }else{
@@ -107,13 +121,13 @@ function renderQuizQuestion(){
     promptImageWrap.classList.add("hidden");promptImage.removeAttribute("src");
   }
   const choices=$("quizChoices");
-  const imageChoices=quizMode==="pictogram";
+  const imageChoices=quizCurrentMode==="pictogram";
   choices.classList.toggle("image-choices",imageChoices);
   choices.innerHTML=q.choices.map((x,i)=>{
     let label;
     if(imageChoices){
       label=`<img src="${esc(x.image)}" alt="選択肢 ${String.fromCharCode(65+i)} のピクトグラム">`;
-    }else if(quizMode==="pictogramMeaning")label=esc(x.meaning);
+    }else if(quizCurrentMode==="pictogramMeaning")label=esc(x.meaning);
     else label=esc(x.dialect);
     return `<button type="button" class="quiz-choice" data-id="${x.id}"><span class="choice-letter">${String.fromCharCode(65+i)}</span>${label}</button>`;
   }).join("");
@@ -121,17 +135,29 @@ function renderQuizQuestion(){
 }
 function modeNeedsImagePrompt(mode){return mode==="pictogramMeaning"||mode==="pictogramDialect";}
 function answerQuiz(id){
-  if(quizLocked)return;quizLocked=true;const q=quizQuestions[quizIndex],correct=id===q.answer.id;if(correct)quizScore++;
+  if(quizLocked)return;quizLocked=true;const q=quizQuestions[quizIndex],mode=q.mode||quizMode,correct=id===q.answer.id;if(correct)quizScore++;else if(quizMode==="timeAttack")quizWrong++;if(quizMode==="timeAttack"&&quizIndex===quizQuestions.length-1)quizElapsed=(performance.now()-quizStartedAt)/1000;
   $("quizChoices").querySelectorAll("button").forEach(b=>{const chosen=+b.dataset.id;if(chosen===q.answer.id)b.classList.add("is-correct");else if(chosen===id)b.classList.add("is-wrong");b.disabled=true;});
   $("quizFeedbackTitle").textContent=correct?"正解！":"おしい！";
   const a=q.answer;
-  const explanation=quizMode==="english"?`${a.english} は「${a.dialect}」。意味は「${a.meaning}」です。`:quizMode==="pictogram"?`${a.dialect}（${a.english}）のピクトグラムです。意味：${a.meaning}`:quizMode==="pictogramMeaning"?`鹿児島弁：${a.dialect} ／ 英語風表記：${a.english}`:`${a.dialect}（${a.english}） ／ 意味：${a.meaning}`;
+  const explanation=mode==="english"?`${a.english} は「${a.dialect}」。意味は「${a.meaning}」です。`:mode==="pictogram"?`${a.dialect}（${a.english}）のピクトグラムです。意味：${a.meaning}`:mode==="pictogramMeaning"?`鹿児島弁：${a.dialect} ／ 英語風表記：${a.english}`:`${a.dialect}（${a.english}） ／ 意味：${a.meaning}`;
   $("quizFeedbackText").textContent=explanation;
   $("quizNext").textContent=quizIndex===quizQuestions.length-1?"結果を見る →":"次の問題へ →";
   $("quizFeedback").classList.remove("hidden");
   $("quizProgressBar").style.width=`${((quizIndex+1)/quizQuestions.length)*100}%`;
 }
 function finishQuiz(){
+  if(quizMode==="timeAttack"){
+    if(!quizElapsed)quizElapsed=(performance.now()-quizStartedAt)/1000;
+    const penalty=quizWrong,adjusted=quizElapsed+penalty;
+    const rank=adjusted<=15?"わっぜ":adjusted<=20?"よかふうじゃが":adjusted<=30?"あくまき":adjusted<=45?"ラーフル":"へ";
+    const result=$("quizTimeAttackResult");
+    result.classList.remove("hidden");
+    $("quizTimeAttackTime").textContent=`実時間 ${quizElapsed.toFixed(2)}秒`;
+    $("quizTimeAttackPenalty").textContent=`不正解 ${quizWrong}問 × 1秒 = +${penalty}秒`;
+    $("quizTimeAttackAdjusted").textContent=`評価タイム ${adjusted.toFixed(2)}秒`;
+    $("quizTimeAttackRank").textContent=`${rank}級`;
+    try{const old=JSON.parse(localStorage.getItem("kagoshimaQuizTimeAttackBest")||"null");if(!old||adjusted<old.adjusted){localStorage.setItem("kagoshimaQuizTimeAttackBest",JSON.stringify({adjusted,elapsed:quizElapsed,score:quizScore,wrong:quizWrong,rank}));$("quizTimeAttackBest").textContent=`自己ベスト更新！ ${adjusted.toFixed(2)}秒`;}else{$("quizTimeAttackBest").textContent=`自己ベスト ${old.adjusted.toFixed(2)}秒`;} }catch(e){$("quizTimeAttackBest").textContent="記録の保存は利用できません";}
+  }else{$("quizTimeAttackResult").classList.add("hidden");}
   $("quizPlay").classList.add("hidden");$("quizResult").classList.remove("hidden");
   const total=quizQuestions.length,rate=Math.round(quizScore/total*100);
   $("quizScore").textContent=`${quizScore} / ${total}`;$("quizRate").textContent=`正答率 ${rate}%`;
@@ -139,7 +165,7 @@ function finishQuiz(){
   $("quizProgressBar").style.width="100%";
   $("quizShareResult").dataset.ready="true";
 }
-function returnQuizHome(){ $("quizPlay").classList.add("hidden");$("quizResult").classList.add("hidden");$("quizStart").classList.remove("hidden"); }
+function returnQuizHome(){ $("quizTimeAttackResult").classList.add("hidden");$("quizPlay").classList.add("hidden");$("quizResult").classList.add("hidden");$("quizStart").classList.remove("hidden"); }
 document.querySelectorAll(".quiz-mode").forEach(b=>b.addEventListener("click",()=>startQuiz(b.dataset.mode)));
 $("quizNext").addEventListener("click",()=>{if(!quizLocked)return;if(quizIndex===quizQuestions.length-1)finishQuiz();else{quizIndex++;renderQuizQuestion();}});
 $("quizExit").addEventListener("click",returnQuizHome);

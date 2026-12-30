@@ -11,7 +11,7 @@
 <link rel="manifest" href="site.webmanifest">
 <meta name="description" content="鹿児島弁をピクトグラムで楽しむデジタル図鑑。意味を調べ、ピクトグラムを見て、画像を利用できます。">
 <title>鹿児島弁ピクトグラム</title>
-<link rel="stylesheet" href="styles.css?v=0.17.2">
+<link rel="stylesheet" href="styles.css?v=0.17.4">
 </head>
 <body>
 <header class="site-header">
@@ -72,15 +72,16 @@
     <button class="button-primary" id="quizOpen" type="button">クイズに挑戦する →</button>
   </div>
   <div class="quiz-panel hidden" id="quizPanel">
-  <p class="section-intro">英語風表記・意味・ピクトグラムから、鹿児島弁のことばを楽しく学ぼう。難易度別の4コースに挑戦！</p>
+  <p class="section-intro">英語風表記・意味・ピクトグラムから、鹿児島弁のことばを楽しく学ぼう。4つのクイズコースとタイムアタックに挑戦！</p>
   <div class="quiz-start" id="quizStart">
     <div class="quiz-mode-grid">
       <button class="quiz-mode" data-mode="english"><span class="quiz-mode-icon">ABC</span><strong>英語表記クイズ <span class="quiz-difficulty">☆</span></strong><small>英語風表記から、鹿児島弁を当てよう。</small></button>
       <button class="quiz-mode" data-mode="pictogram"><span class="quiz-mode-icon">▦</span><strong>ピクトグラムクイズ <span class="quiz-difficulty">☆☆</span></strong><small>意味を読んで、正しい図案を選ぼう。</small></button>
       <button class="quiz-mode" data-mode="pictogramMeaning"><span class="quiz-mode-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9" r="1.5"/><path d="m21 15-5-5L5 20"/><path d="M14 4v4m-2-2h4"/></svg></span><strong>ピクトー意味クイズ <span class="quiz-difficulty">☆☆☆</span></strong><small>文字なしのピクトグラムを見て、意味を当てよう。</small></button>
-      <button class="quiz-mode quiz-mode-max" data-mode="pictogramDialect"><span class="quiz-mode-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H7l-4 2v-6.5A7.5 7.5 0 1 1 20 11.5Z"/><path d="M8 11h.01M12 11h.01M16 11h.01"/></svg></span><strong>ピクトー鹿児島弁クイズ <span class="quiz-difficulty">MAX</span></strong><small>文字なしのピクトグラムを見て、鹿児島弁を当てよう。</small></button>
+      <button class="quiz-mode" data-mode="pictogramDialect"><span class="quiz-mode-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H7l-4 2v-6.5A7.5 7.5 0 1 1 20 11.5Z"/><path d="M8 11h.01M12 11h.01M16 11h.01"/></svg></span><strong>ピクトー鹿児島弁クイズ <span class="quiz-difficulty">☆☆☆☆</span></strong><small>文字なしのピクトグラムを見て、鹿児島弁を当てよう。</small></button>
+      <button class="quiz-mode quiz-mode-max" data-mode="timeAttack"><span class="quiz-mode-icon" aria-hidden="true">⏱</span><strong>10問タイムアタック <span class="quiz-difficulty">MAX</span></strong><small>4種類の問題がランダムに出題。10問の最速クリアを目指そう！</small></button>
     </div>
-    <p class="quiz-start-note">各コース10問・4択。正解すると、鹿児島弁・意味・英語風表記の解説が表示されます。</p>
+    <p class="quiz-start-note">各コース10問・4択。正解すると、鹿児島弁・意味・英語風表記の解説が表示されます。タイムアタックは4種類の問題がランダムに出題されます。</p>
     <div class="quiz-share-start"><p>あなたは何問正解できる？ 友だちや家族にも挑戦してもらおう。</p><div class="quiz-share-actions"><button class="button-secondary" id="quizShareTop">クイズに誘う・共有する</button><button class="button-secondary" id="quizShareTopX">Xでシェア</button></div></div>
   </div>
   <div class="quiz-play hidden" id="quizPlay" aria-live="polite">
@@ -94,6 +95,9 @@
       <div class="quiz-feedback hidden" id="quizFeedback" role="status"><strong id="quizFeedbackTitle"></strong><p id="quizFeedbackText"></p><button class="button-primary" id="quizNext">次の問題へ →</button></div>
     </div>
     <button class="button-secondary quiz-exit" id="quizExit">クイズをやめる</button>
+  </div>
+  <div class="quiz-timeattack-result hidden" id="quizTimeAttackResult">
+    <p id="quizTimeAttackTime"></p><p id="quizTimeAttackPenalty"></p><strong id="quizTimeAttackAdjusted"></strong><h3 id="quizTimeAttackRank"></h3><p id="quizTimeAttackBest"></p>
   </div>
   <div class="quiz-result hidden" id="quizResult" aria-live="polite">
     <p class="eyebrow">QUIZ COMPLETE</p><h3>チャレンジ終了！</h3><div class="quiz-score"><strong id="quizScore">0 / 10</strong><span id="quizRate">正答率 0%</span></div><p id="quizResultMessage"></p><div class="quiz-result-share"><p class="quiz-share-callout">あなたの結果をシェアして、みんなで鹿児島弁に挑戦！</p><div class="quiz-share-actions"><button class="button-primary" id="quizShareResult">結果をシェアする</button><button class="button-secondary" id="quizShareResultX">Xでシェア</button><button class="button-primary" id="quizDownloadResultImage">結果画像を保存</button><button class="button-secondary" id="quizShareResultImage">画像をSNSでシェア</button></div></div><div class="quiz-result-actions"><button class="button-primary" id="quizRetry">同じクイズに再挑戦</button><button class="button-secondary" id="quizHome">クイズ選択に戻る</button></div>
@@ -135,7 +139,7 @@
   </div>
 </section>
 </main>
-<footer><div class="footer-brand">鹿児島弁ピクトグラム</div><p>鹿児島弁を、見て、読んで、楽しむ。</p><p>© 宮元一賢（Miyamol）</p><a href="usage-policy.html">利用ガイドライン</a> · <a href="https://x.com/38mo1" target="_blank" rel="noopener">お問い合わせ（X @38mo1）</a><p class="app-version">Version 0.17.0</p></footer>
+<footer><div class="footer-brand">鹿児島弁ピクトグラム</div><p>鹿児島弁を、見て、読んで、楽しむ。</p><p>© 宮元一賢（Miyamol）</p><a href="usage-policy.html">利用ガイドライン</a> · <a href="https://x.com/38mo1" target="_blank" rel="noopener">お問い合わせ（X @38mo1）</a><p class="app-version">Version 0.17.4</p></footer>
 
 <div class="modal hidden" id="detailModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
   <div class="modal-backdrop" id="modalBackdrop"></div>
@@ -189,5 +193,5 @@
     });
 })();
 </script>
-<script type="module" src="app.js?v=0.17.0"></script>
+<script type="module" src="app.js?v=0.17.4"></script>
 </body></html>

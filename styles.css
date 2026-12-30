@@ -287,3 +287,13 @@ footer{background:#142d75;color:#dce5ff;text-align:center;padding:30px 20px;font
 .feature-choice-copy small{font-size:12px;color:var(--muted)}
 .feature-choice-arrow{font-size:24px;color:var(--blue);font-weight:700}
 @media(max-width:650px){.feature-choices{grid-template-columns:1fr;gap:12px;margin-top:24px;margin-bottom:24px}.feature-choice{min-height:88px;padding:16px 18px;gap:14px}.feature-choice-icon{width:46px;height:46px;flex-basis:46px;font-size:23px}.feature-choice-copy strong{font-size:16px}}
+
+
+/* Ver.0.17.4: mixed-mode time attack */
+.quiz-mode-max{border-color:#d9b56d;background:linear-gradient(135deg,#fffdf7,#fff9eb)}
+.quiz-mode-max .quiz-mode-icon{background:#fff0cf;color:#8a5a00}
+.quiz-mode-max .quiz-difficulty{color:#946000}
+.quiz-timeattack-result{max-width:800px;margin:14px auto 18px;padding:18px 22px;text-align:center;border:1px solid #e6d2a7;border-radius:14px;background:#fffaf0;color:#49382b}
+.quiz-timeattack-result p{margin:5px 0;font-size:13px;color:#766044}
+.quiz-timeattack-result>strong{display:block;margin-top:8px;font-size:22px;color:#8a5a00}
+.quiz-timeattack-result h3{margin:6px 0;font-size:28px;color:#a36a00}
