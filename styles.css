@@ -297,3 +297,11 @@ footer{background:#142d75;color:#dce5ff;text-align:center;padding:30px 20px;font
 .quiz-timeattack-result p{margin:5px 0;font-size:13px;color:#766044}
 .quiz-timeattack-result>strong{display:block;margin-top:8px;font-size:22px;color:#8a5a00}
 .quiz-timeattack-result h3{margin:6px 0;font-size:28px;color:#a36a00}
+
+
+/* Ver.0.17.6: unobtrusive question sharing, visually distinct from answer controls. */
+.quiz-question-share{display:flex;justify-content:flex-end;margin:10px 2px 0}
+.quiz-question-share-button{display:inline-flex;align-items:center;gap:7px;min-height:36px;padding:7px 13px;border:1px solid #d9deea;border-radius:999px;background:#fff;color:#657087;font:600 12px/1.2 inherit;cursor:pointer;transition:background .18s,border-color .18s,color .18s}
+.quiz-question-share-button:hover{background:#f5f7fc;border-color:#aebbd8;color:var(--blue)}
+.quiz-question-share-button span{font-size:16px;line-height:1}
+@media(max-width:420px){.quiz-question-share{margin-top:8px}.quiz-question-share-button{min-height:34px;padding:6px 11px;font-size:11px}}
