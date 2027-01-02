@@ -232,7 +232,15 @@ function renderQuizQuestion(){
        }
        if(line)lines.push(line);
        const shown=lines.slice(0,2),firstY=y+cardH/2-((shown.length-1)*lineHeight)/2+10;
-       shown.forEach((part,index)=>ctx.fillText(part,textX+textW/2,firstY+index*lineHeight));
+       if(shown.length===1){
+         // Short answers remain centered for a balanced card.
+         ctx.textAlign="center";
+         ctx.fillText(shown[0],textX+textW/2,firstY);
+       }else{
+         // Longer, wrapped answers are easier to scan when left-aligned.
+         ctx.textAlign="left";
+         shown.forEach((part,index)=>ctx.fillText(part,textX+10,firstY+index*lineHeight));
+       }
        ctx.textAlign="left";
      }
    }
