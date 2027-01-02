@@ -1,0 +1,24 @@
+鹿児島弁ピクトグラム Webアプリ
+Version: v0.17.6
+Release date: 2027-01-02
+Status: Production
+
+【更新内容】
+1. クイズ問題シェア機能
+   - 出題中の問題と4つの選択肢を画像化して共有・保存できる機能を追加。
+   - 正解情報は共有画像に含めない。
+   - 対応環境ではネイティブ共有を利用し、非対応環境では画像保存と共有案内にフォールバック。
+2. バージョン表記の統一
+   - トップページ index.html のフッター表記を Version 0.17.6 に統一。
+   - CSS / JavaScript のキャッシュバージョン指定を 0.17.6 に更新。
+   - 本ファイルを現行バージョン記録として追加。
+
+【GitHub】
+Repository: miyamol/kagoshima-pictograms
+Production branch: main
+Version update commit: 1299a16b6457102b69cdea8ea411c39335b2ff9b
+Previous production snapshot commit: 2ddc6e8d3474fad226993b075e03ba87ded5ce0a
+
+【注意】
+VERSION_v0.17.2.txt / VERSION_v0.17.3.txt などは過去の開発履歴として保持。
+本ファイル VERSION_v0.17.6.txt を現行バージョンの基準とする。
