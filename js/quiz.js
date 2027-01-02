@@ -154,7 +154,121 @@ function renderQuizQuestion(){
   }).join("");
   choices.querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>answerQuiz(+b.dataset.id)));
 }
-function modeNeedsImagePrompt(mode){return mode==="pictogramMeaning"||mode==="pictogramDialect";}
+
+ // Ver.0.17.6: share the currently displayed question as a spoiler-free image.
+ function quizQuestionShareText(){
+   const q=quizQuestions[quizIndex],mode=q.mode||quizMode;
+   return `【鹿児島弁ピクトグラムクイズ】\n${quizModeNames[mode]}\nこの問題に挑戦してみよう！\n${QUIZ_URL()}\n#鹿児島弁ピクトグラム #鹿児島弁クイズ`;
+ }
+ function loadQuizShareImage(src){
+   return new Promise((resolve,reject)=>{
+     const img=new Image();
+     img.onload=()=>resolve(img);
+     img.onerror=()=>reject(new Error("画像を読み込めませんでした"));
+     img.src=src;
+   });
+ }
+ function drawQuizShareWrappedText(ctx,text,x,y,maxWidth,lineHeight,maxLines=3){
+   let line="",lines=[];
+   for(const char of String(text)){
+     if(ctx.measureText(line+char).width>maxWidth&&line){lines.push(line);line=char;}else line+=char;
+   }
+   if(line)lines.push(line);
+   lines.slice(0,maxLines).forEach((part,i)=>ctx.fillText(part,x,y+i*lineHeight));
+   return Math.min(lines.length,maxLines)*lineHeight;
+ }
+ async function makeQuizQuestionBlob(){
+   const q=quizQuestions[quizIndex],mode=q.mode||quizMode,a=q.answer;
+   // Square canvas improves legibility and use of space in smartphone previews.
+   const canvas=document.createElement("canvas");canvas.width=1080;canvas.height=1080;
+   const ctx=canvas.getContext("2d");
+   const bg=ctx.createLinearGradient(0,0,1080,1080);bg.addColorStop(0,"#172b62");bg.addColorStop(1,"#344f91");
+   ctx.fillStyle=bg;ctx.fillRect(0,0,1080,1080);
+   ctx.fillStyle="rgba(255,255,255,.07)";ctx.beginPath();ctx.arc(1010,75,270,0,Math.PI*2);ctx.fill();
+   ctx.beginPath();ctx.arc(35,1050,190,0,Math.PI*2);ctx.fill();
+   ctx.fillStyle="#f6a23a";ctx.fillRect(76,62,68,8);
+   ctx.textAlign="left";ctx.fillStyle="#fff";ctx.font="700 32px system-ui,sans-serif";
+   ctx.fillText("鹿児島弁ピクトグラム",76,132);
+   ctx.fillStyle="#cbd6f4";ctx.font="600 22px system-ui,sans-serif";
+   ctx.fillText(`${quizModeNames[mode]}  |  QUESTION ${String(quizIndex+1).padStart(2,"0")}`,76,188);
+   ctx.fillStyle="#fff";ctx.font="700 38px system-ui,sans-serif";
+   const prompt=modeNeedsImagePrompt(mode)
+     ?(mode==="pictogramMeaning"?"このピクトグラムが表している意味は？":"このピクトグラムに対応する鹿児島弁は？")
+     :mode==="english"?`「${a.english}」に対応する鹿児島弁は？`:`「${a.meaning}」を表すピクトグラムはどれ？`;
+   drawQuizShareWrappedText(ctx,prompt,76,260,928,50,2);
+
+   const imagePrompt=modeNeedsImagePrompt(mode);
+   if(imagePrompt){
+     const img=await loadQuizShareImage(`assets/quiz-textless/${String(a.id).padStart(2,"0")}.png`);
+     const boxX=330,boxY=300,boxW=420,boxH=300;
+     const scale=Math.min(boxW/img.width,boxH/img.height);
+     ctx.fillStyle="#f5f7ff";ctx.fillRect(boxX,boxY,boxW,boxH);
+     ctx.drawImage(img,boxX+(boxW-img.width*scale)/2,boxY+(boxH-img.height*scale)/2,img.width*scale,img.height*scale);
+   }
+
+   const imageChoices=mode==="pictogram";
+   const startY=imagePrompt?660:430;
+   const cardW=450,cardH=imagePrompt?145:(imageChoices?220:205);
+   const gapX=24,gapY=20,startX=78;
+   for(let i=0;i<q.choices.length;i++){
+     const x=startX+(i%2)*(cardW+gapX),y=startY+Math.floor(i/2)*(cardH+gapY);
+     ctx.fillStyle="#fff";ctx.strokeStyle="#dce5ff";ctx.lineWidth=2;
+     ctx.beginPath();ctx.roundRect(x,y,cardW,cardH,18);ctx.fill();ctx.stroke();
+     const badgeY=y+(cardH-46)/2;
+     ctx.fillStyle="#eef2ff";ctx.beginPath();ctx.roundRect(x+20,badgeY,46,46,11);ctx.fill();
+     ctx.fillStyle="#173da5";ctx.font="700 25px system-ui,sans-serif";ctx.textAlign="center";
+     ctx.fillText(String.fromCharCode(65+i),x+43,badgeY+32);ctx.textAlign="left";
+     if(imageChoices){
+       const img=await loadQuizShareImage(q.choices[i].image);
+       const maxW=cardW-100,maxH=cardH-24,scale=Math.min(maxW/img.width,maxH/img.height);
+       ctx.drawImage(img,x+82+(maxW-img.width*scale)/2,y+(cardH-img.height*scale)/2,img.width*scale,img.height*scale);
+     }else{
+       const label=String(mode==="pictogramMeaning"?q.choices[i].meaning:q.choices[i].dialect);
+       ctx.fillStyle="#172b62";ctx.font="700 30px system-ui,sans-serif";ctx.textAlign="center";
+       // Center each label in the text area to the right of its A-D marker.
+       const textX=x+78,textW=cardW-102,lineHeight=40,lines=[];let line="";
+       for(const char of label){
+         if(ctx.measureText(line+char).width>textW&&line){lines.push(line);line=char;}else line+=char;
+       }
+       if(line)lines.push(line);
+       const shown=lines.slice(0,2),firstY=y+cardH/2-((shown.length-1)*lineHeight)/2+10;
+       if(shown.length===1){
+         // Short answers remain centered for a balanced card.
+         ctx.textAlign="center";
+         ctx.fillText(shown[0],textX+textW/2,firstY);
+       }else{
+         // Longer, wrapped answers are easier to scan when left-aligned.
+         ctx.textAlign="left";
+         shown.forEach((part,index)=>ctx.fillText(part,textX+10,firstY+index*lineHeight));
+       }
+       ctx.textAlign="left";
+     }
+   }
+   ctx.textAlign="left";ctx.fillStyle="#dce5ff";ctx.font="600 19px system-ui,sans-serif";
+   ctx.fillText("正解は表示されません。あなたも挑戦！",78,1035);
+   ctx.textAlign="right";ctx.font="500 18px system-ui,sans-serif";
+   ctx.fillText("miyamol  |  #鹿児島弁ピクトグラム",1002,1035);
+   return new Promise(resolve=>canvas.toBlob(resolve,"image/png"));
+ }
+ async function shareQuizQuestion(){
+   if(!quizQuestions[quizIndex])return;
+   try{
+     const blob=await makeQuizQuestionBlob();
+     if(!blob)throw new Error("画像を作成できませんでした");
+     const file=new File([blob],"kagoshima-quiz-question.png",{type:"image/png"});
+     if(navigator.canShare&&navigator.canShare({files:[file]})&&navigator.share){
+       try{await navigator.share({files:[file],title:"鹿児島弁ピクトグラムクイズ",text:quizQuestionShareText()});return;}
+       catch(e){if(e&&e.name==="AbortError")return;}
+     }
+     const url=URL.createObjectURL(blob),a=document.createElement("a");
+     a.href=url;a.download="kagoshima-quiz-question.png";document.body.appendChild(a);a.click();a.remove();
+     setTimeout(()=>URL.revokeObjectURL(url),1000);
+     try{await navigator.clipboard.writeText(quizQuestionShareText());alert("問題画像を保存しました。共有用の文章もコピーしました。SNSの投稿画面で画像を添付してください。");}
+     catch(e){alert("問題画像を保存しました。SNSの投稿画面で画像を添付してください。");}
+   }catch(e){console.error(e);alert("問題画像を作成できませんでした。もう一度お試しください。");}
+ }
+ 
+ function modeNeedsImagePrompt(mode){return mode==="pictogramMeaning"||mode==="pictogramDialect";}
 function answerQuiz(id){
   if(quizLocked)return;
   quizLocked=true;
@@ -215,6 +329,7 @@ function returnQuizHome(){ quizTimeAttackResultData=null;$("quizTimeAttackResult
 document.querySelectorAll(".quiz-mode").forEach(b=>b.addEventListener("click",()=>startQuiz(b.dataset.mode)));
 $("quizNext").addEventListener("click",()=>{if(!quizLocked)return;if(quizIndex===quizQuestions.length-1)finishQuiz();else{quizIndex++;renderQuizQuestion();}});
 $("quizExit").addEventListener("click",returnQuizHome);
+ $("quizShareQuestion").addEventListener("click",shareQuizQuestion);
 $("quizRetry").addEventListener("click",()=>startQuiz(quizMode));
 $("quizHome").addEventListener("click",returnQuizHome);
 $("quizShareTop").addEventListener("click",()=>shareQuiz("invite"));
