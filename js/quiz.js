@@ -193,35 +193,45 @@ function renderQuizQuestion(){
    const prompt=modeNeedsImagePrompt(mode)
      ?(mode==="pictogramMeaning"?"このピクトグラムが表している意味は？":"このピクトグラムに対応する鹿児島弁は？")
      :mode==="english"?`「${a.english}」に対応する鹿児島弁は？`:`「${a.meaning}」を表すピクトグラムはどれ？`;
-   drawQuizShareWrappedText(ctx,prompt,72,220,1050,48,2);
-   if(modeNeedsImagePrompt(mode)){
+   drawQuizShareWrappedText(ctx,prompt,72,220,1050,44,2);
+
+   const imagePrompt=modeNeedsImagePrompt(mode);
+   if(imagePrompt){
      const img=await loadQuizShareImage(`assets/quiz-textless/${String(a.id).padStart(2,"0")}.png`);
-     const maxW=280,maxH=210,scale=Math.min(maxW/img.width,maxH/img.height);
-     ctx.fillStyle="#f5f7ff";ctx.fillRect(460,245,280,210);
-     ctx.drawImage(img,460+(280-img.width*scale)/2,245+(210-img.height*scale)/2,img.width*scale,img.height*scale);
+     const boxX=470,boxY=245,boxW=260,boxH=155;
+     const scale=Math.min(boxW/img.width,boxH/img.height);
+     ctx.fillStyle="#f5f7ff";ctx.fillRect(boxX,boxY,boxW,boxH);
+     ctx.drawImage(img,boxX+(boxW-img.width*scale)/2,boxY+(boxH-img.height*scale)/2,img.width*scale,img.height*scale);
    }
+
    const imageChoices=mode==="pictogram";
-   const startY=modeNeedsImagePrompt(mode)?485:285;
-   const cardW=510,cardH=imageChoices?150:112,gapX=24,gapY=16,startX=72;
+   // Keep all four choices and the footer inside the 675px canvas.
+   // Image-prompt modes reserve a compact band for the pictogram above the choices.
+   const startY=imagePrompt?420:285;
+   const cardW=510;
+   const cardH=imagePrompt?96:(imageChoices?140:105);
+   const gapX=24,gapY=imagePrompt?12:14,startX=72;
    for(let i=0;i<q.choices.length;i++){
      const x=startX+(i%2)*(cardW+gapX),y=startY+Math.floor(i/2)*(cardH+gapY);
      ctx.fillStyle="#fff";ctx.strokeStyle="#dce5ff";ctx.lineWidth=2;
      ctx.beginPath();ctx.roundRect(x,y,cardW,cardH,16);ctx.fill();ctx.stroke();
-     ctx.fillStyle="#eef2ff";ctx.beginPath();ctx.roundRect(x+18,y+18,42,42,10);ctx.fill();
+     ctx.fillStyle="#eef2ff";ctx.beginPath();ctx.roundRect(x+18,y+Math.max(12,(cardH-42)/2),42,42,10);ctx.fill();
      ctx.fillStyle="#173da5";ctx.font="700 23px system-ui,sans-serif";ctx.textAlign="center";
-     ctx.fillText(String.fromCharCode(65+i),x+39,y+47);ctx.textAlign="left";
+     ctx.fillText(String.fromCharCode(65+i),x+39,y+Math.max(12,(cardH-42)/2)+29);ctx.textAlign="left";
      if(imageChoices){
        const img=await loadQuizShareImage(q.choices[i].image);
-       const maxW=cardW-95,maxH=cardH-20,scale=Math.min(maxW/img.width,maxH/img.height);
-       ctx.drawImage(img,x+78+(maxW-img.width*scale)/2,y+10+(maxH-img.height*scale)/2,img.width*scale,img.height*scale);
+       const maxW=cardW-105,maxH=cardH-18,scale=Math.min(maxW/img.width,maxH/img.height);
+       ctx.drawImage(img,x+82+(maxW-img.width*scale)/2,y+(cardH-img.height*scale)/2,img.width*scale,img.height*scale);
      }else{
        const label=mode==="pictogramMeaning"?q.choices[i].meaning:q.choices[i].dialect;
        ctx.fillStyle="#172b62";ctx.font="700 25px system-ui,sans-serif";
-       drawQuizShareWrappedText(ctx,label,x+82,y+48,cardW-105,34,2);
+       const textHeight=drawQuizShareWrappedText(ctx,label,x+82,y+(cardH-58)/2,cardW-105,30,2);
      }
    }
-   ctx.fillStyle="#dce5ff";ctx.font="600 18px system-ui,sans-serif";ctx.fillText("正解は表示されません。あなたも挑戦！",72,645);
-   ctx.textAlign="right";ctx.font="500 17px system-ui,sans-serif";ctx.fillText("miyamol  |  #鹿児島弁ピクトグラム",1128,645);
+   ctx.textAlign="left";ctx.fillStyle="#dce5ff";ctx.font="600 17px system-ui,sans-serif";
+   ctx.fillText("正解は表示されません。あなたも挑戦！",72,655);
+   ctx.textAlign="right";ctx.font="500 16px system-ui,sans-serif";
+   ctx.fillText("miyamol  |  #鹿児島弁ピクトグラム",1128,655);
    return new Promise(resolve=>canvas.toBlob(resolve,"image/png"));
  }
  async function shareQuizQuestion(){
