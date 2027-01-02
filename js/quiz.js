@@ -223,9 +223,17 @@ function renderQuizQuestion(){
        const maxW=cardW-100,maxH=cardH-24,scale=Math.min(maxW/img.width,maxH/img.height);
        ctx.drawImage(img,x+82+(maxW-img.width*scale)/2,y+(cardH-img.height*scale)/2,img.width*scale,img.height*scale);
      }else{
-       const label=mode==="pictogramMeaning"?q.choices[i].meaning:q.choices[i].dialect;
-       ctx.fillStyle="#172b62";ctx.font="700 30px system-ui,sans-serif";
-       drawQuizShareWrappedText(ctx,label,x+88,y+(cardH-70)/2,cardW-112,38,2);
+       const label=String(mode==="pictogramMeaning"?q.choices[i].meaning:q.choices[i].dialect);
+       ctx.fillStyle="#172b62";ctx.font="700 30px system-ui,sans-serif";ctx.textAlign="center";
+       // Center each label in the text area to the right of its A-D marker.
+       const textX=x+78,textW=cardW-102,lineHeight=40,lines=[];let line="";
+       for(const char of label){
+         if(ctx.measureText(line+char).width>textW&&line){lines.push(line);line=char;}else line+=char;
+       }
+       if(line)lines.push(line);
+       const shown=lines.slice(0,2),firstY=y+cardH/2-((shown.length-1)*lineHeight)/2+10;
+       shown.forEach((part,index)=>ctx.fillText(part,textX+textW/2,firstY+index*lineHeight));
+       ctx.textAlign="left";
      }
    }
    ctx.textAlign="left";ctx.fillStyle="#dce5ff";ctx.font="600 19px system-ui,sans-serif";
